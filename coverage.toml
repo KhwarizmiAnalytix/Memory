@@ -18,7 +18,10 @@ modules = ["Memory"]
 # GCC/gcov can report different end lines for the same GoogleTest function.
 # lcov 2.4 classifies this as "inconsistent", not "mismatch". Keep it as a
 # warning so capture can finish before test/vendor/system files are excluded.
-lcov_ignore_errors = ["mismatch", "negative", "gcov", "inconsistent"]
+# coverage-tool also passes "{build}/*" to lcov --remove. Instrumented
+# sources live outside the build tree, so that pattern matches nothing and
+# lcov 2.x exits with "(unused) ... is unused". Treat it as a warning.
+lcov_ignore_errors = ["mismatch", "negative", "gcov", "inconsistent", "unused"]
 
 [coverage.exclude]
 patterns = [
