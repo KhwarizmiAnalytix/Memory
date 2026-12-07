@@ -1,7 +1,4 @@
 ---
-# No `Language:` key: Memory has Objective-C++ (.mm, Metal backend) alongside
-# C++, and clang-format rejects a Cpp-language config file on .mm input.
-# Leaving it unset lets clang-format pick the language from the extension.
 BasedOnStyle: LLVM
 Standard: c++20
 IndentWidth: 4
@@ -22,10 +19,9 @@ AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Empty
 BinPackArguments: false
 BinPackParameters: false
-AlignAfterOpenBracket: AlwaysBreak
+AlignAfterOpenBracket: DontAlign
 AllowAllParametersOfDeclarationOnNextLine: true
 AlwaysBreakAfterReturnType: None
-AlwaysBreakTemplateDeclarations: Yes
 PenaltyReturnTypeOnItsOwnLine: 1000
 SortIncludes: CaseSensitive
 IncludeBlocks: Preserve

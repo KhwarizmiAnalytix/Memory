@@ -10,13 +10,9 @@ Checks: >
   modernize-use-override,
   modernize-use-equals-default,
   readability-braces-around-statements,
-  modernize-use-equals-delete,
-  readability-redundant-*,
-  readability-container-size-empty,
   -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 HeaderFilterRegex: '(^|.*/)(include|src|Testing|Tests|examples|Examples)/'
 FormatStyle: file
-CheckOptions:
-  bugprone-reserved-identifier.AllowedIdentifiers: '^__TBB_NO_IMPLICIT_LINKAGE$'

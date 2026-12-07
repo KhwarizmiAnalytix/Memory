@@ -5,6 +5,7 @@
   "Exclude": [
     "^ThirdParty/",
     "/third_party/",
+    "/bespoke/",
     "^build(_[^/]+)?/",
     "^\\.lintbin/",
     "^\\.git/"

@@ -3,33 +3,15 @@ name = "memory"
 version = "1.0.0"
 description = "Memory allocation library"
 
-[tool.mypy]
-python_version = "3.12"
-disallow_untyped_defs = false
-ignore_missing_imports = true
-exclude = ["ThirdParty/"]
-
-[[tool.mypy.overrides]]
-module = "Testing.*"
-ignore_errors = true
-
-[tool.pyrefly]
-line_length = 88
-project_excludes = ["ThirdParty/**"]
-
-[tool.black]
-line-length = 88
-target-version = ['py312']
-exclude = '''
-/(
-    ThirdParty
-)/
-'''
+[tool.lint-tool]
+import-allowlist = ["psutil", "colorama", "helpers", "coverage_tool"]
 
 [tool.ruff]
 line-length = 88
 target-version = "py312"
-exclude = ["ThirdParty", "ThirdParty/*"]
 
-[tool.lint-tool]
-import-allowlist = ["psutil", "colorama", "helpers", "coverage_tool"]
+[tool.ruff.format]
+
+
+[tool.codespell]
+skip = "ThirdParty,third_party,vendor,.git,build,build_*,build-*,bazel-*,.venv,__pycache__"
