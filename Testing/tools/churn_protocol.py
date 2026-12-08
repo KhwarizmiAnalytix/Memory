@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Churn reproduction protocol runner (plan Appendix B, task 0.5).
 
 Runs the churn benchmark binary N times per configuration, stops a configuration at

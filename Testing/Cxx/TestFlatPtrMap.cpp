@@ -1,8 +1,5 @@
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 // flat_ptr_map backs the GPU cache's live-block table (plan task 8.7). The cases check it
 // against std::map as a reference (including erase patterns that exercise backward-shift

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Task 0.4: one cold/warm series on real CUDA/HIP hardware with a full manifest.
 // Replaces ad-hoc reading of the Google Benchmark JSON. Timing boundaries are
 // explicit: cold = empty_cache() + allocate + deallocate, each timed separately so

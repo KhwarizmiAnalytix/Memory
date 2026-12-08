@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Analysis-time failure for an unavailable HIP/ROCm toolkit.
 
 hip_repository.bzl generates a BUILD file loading hip_unavailable() instead of

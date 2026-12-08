@@ -1,8 +1,5 @@
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 // Test-only definition of the one gpu_dispatch.h symbol the byte copy router
 // (src/transfer.cpp) calls. These shim targets never link Memory or a real

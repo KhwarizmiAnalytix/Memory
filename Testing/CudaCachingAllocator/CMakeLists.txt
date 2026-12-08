@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Compile the actual gpu/cuda_caching_allocator.cpp implementation against a
 # deterministic test-only runtime (fake_runtime.h) to exercise driver-failure
 # and budget-accounting paths that real hardware cannot reliably trigger on

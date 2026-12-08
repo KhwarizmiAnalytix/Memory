@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Configure vendored dependencies without changing the host's build options.
 function(memory_add_dependency_subdirectory source_dir binary_dir)
   foreach(_option IN ITEMS BUILD_TESTING BUILD_EXAMPLES BUILD_BENCHMARKS)

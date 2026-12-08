@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Wrap the installed CUDA host runtime and driver imports on Linux/Windows."""
 
 def _cuda_repository_impl(repository_ctx):

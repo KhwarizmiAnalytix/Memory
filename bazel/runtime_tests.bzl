@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Compile the real implementation against test-only GPU runtime headers."""
 
 load("@rules_cc//cc:defs.bzl", "cc_test")

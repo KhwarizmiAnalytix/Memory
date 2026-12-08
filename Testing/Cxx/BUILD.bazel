@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 load("//bazel:memory.bzl", "memory_copts", "memory_defines", "memory_linkopts")
 
 package(default_visibility = ["//visibility:public"])

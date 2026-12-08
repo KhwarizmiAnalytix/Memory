@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Task 8.1: GPU caching-allocator host contention (1-32 threads) and a seeded
 // mixed-lifetime replay, under a thread-safe fake driver (no GPU).
 //

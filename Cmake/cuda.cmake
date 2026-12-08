@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # =============================================================================
 # XSigma CUDA
 # Configuration Module
@@ -89,25 +92,20 @@ message(STATUS "XSigma: CUDA detected: ${CUDAToolkit_VERSION}")
 message(STATUS "XSigma: CUDA compiler is: ${CMAKE_CUDA_COMPILER}")
 message(STATUS "XSigma: CUDA toolkit directory: ${CUDAToolkit_ROOT}")
 
-# Set C++ standard based on CUDA compiler: Clang:    inherits the host C++ standard (C++17 minimum)
-# nvcc 12.0+: supports C++20 nvcc 11.0+: supports C++17 nvcc older: falls back to C++14
+# Memory requires C++20 or newer. NVIDIA CUDA 12.0+ supports that standard.
 if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
   if(CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL "12.0")
     message(STATUS "CUDA supports C++20 standard")
     set(CMAKE_CUDA_STANDARD 20)
-  elseif(CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL "11.0")
-    message(STATUS "CUDA supports C++17 standard")
-    set(CMAKE_CUDA_STANDARD 17)
   else()
-    set(CMAKE_CUDA_STANDARD 14)
+    message(FATAL_ERROR "Memory requires NVIDIA CUDA 12.0 or newer for C++20 support")
   endif()
 else()
   # Clang as CUDA compiler: match Memory's C++ standard.
   # MEMORY_CXX_STANDARD is set before include("${MEMORY_SOURCE_DIR}/Cmake/cuda.cmake"); CMAKE_CXX_STANDARD may still
-  # be a CLI/cache value (e.g. CI's -DCMAKE_CXX_STANDARD=17) because Memory only
-  # applies MEMORY_CXX_STANDARD to CMAKE_CXX_STANDARD after this include. Preferring
-  # MEMORY_CXX_STANDARD keeps CUDA TUs on C++20 (needed for gtest u16string_view /
-  # std::span) even when the top-level cache still says 17.
+  # be a CLI/cache value because Memory only applies MEMORY_CXX_STANDARD to
+  # CMAKE_CXX_STANDARD after this include. Preferring MEMORY_CXX_STANDARD keeps
+  # CUDA TUs on the project's selected standard.
   if(DEFINED MEMORY_CXX_STANDARD AND MEMORY_CXX_STANDARD)
     set(CMAKE_CUDA_STANDARD ${MEMORY_CXX_STANDARD})
   elseif(CMAKE_CXX_STANDARD)

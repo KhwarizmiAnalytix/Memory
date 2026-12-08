@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Compatibility entry point for the installed oneTBB repository rule.
 
 The rule is implemented in installed_repositories.bzl. When TBB_ROOT, TBB_DIR,

@@ -1,8 +1,5 @@
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 // Phase 4 (plan 4.2, 4.4, 4.6, 4.7) on a real CUDA/HIP device. The deterministic
 // shim covers the same contracts without hardware (TestCopyRuntime.cpp); these

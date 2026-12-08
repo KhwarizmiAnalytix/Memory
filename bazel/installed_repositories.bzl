@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Wrap installed SDKs without hardcoded versions or undeclared include files.
 
 Repository rules are fetched only when their optional targets are selected.

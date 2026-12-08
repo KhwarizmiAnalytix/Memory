@@ -1,8 +1,5 @@
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 // Task 2.6 exit: the public L2/L3 headers compile with a GPU backend selected and
 // no vendor runtime (CUDA/HIP) header on the include path. Compile-only; see

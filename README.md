@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/KhwarizmiAnalytix/Memory/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/Memory)
-[![License: GPL v3 / Commercial](https://img.shields.io/badge/license-GPL--3.0--or--later%20%2F%20commercial-blue.svg)](LICENSE)
+[![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
 
-**What it is:** Unified C++17/20 memory-allocation library for GPU and CPU with three ownership models and compile-time backend selection (CUDA, HIP, Metal, or CPU-only).
+**What it is:** Unified C++20/23 memory-allocation library for GPU and CPU with three ownership models and compile-time backend selection (CUDA, HIP, Metal, or CPU-only).
 
 **Key features:**
 - 🔒 **Three ownership models:** `data_ptr<T>` (unique), `retained_ptr<T>` (shared), `data_view<T>` (borrowed)
@@ -345,7 +345,7 @@ Memory/
 | Option | Default | Purpose |
 |--------|---------|---------|
 | **`MEMORY_GPU_BACKEND`** | `none` | `cuda`, `hip`, `metal`, or `none` (CPU-only). Sets `MEMORY_HAS_CUDA`, `MEMORY_HAS_HIP`, `MEMORY_HAS_METAL` |
-| `MEMORY_CXX_STANDARD` | 20 | C++ version: 17, 20, 23 |
+| `MEMORY_CXX_STANDARD` | 20 | C++ version: 20 or 23 |
 | `MEMORY_ENABLE_TESTING` | ON | Build tests |
 | `MEMORY_ENABLE_BENCHMARK` | ON | Build benchmarks |
 | `MEMORY_ENABLE_MIMALLOC` | ON | Use mimalloc for CPU |
@@ -571,3 +571,14 @@ Bazel CI uses the same action style and the options listed by
 ```sh
 python Scripts/setup_bazel.py build.test --target //Testing/... --compiler default --test-output errors
 ```
+
+## License
+
+<!-- license:begin (managed by lint-tool license) -->
+Dual licensed:
+
+- **Free for noncommercial use**, including research, study and academic work, under [PolyForm-Noncommercial-1.0.0](LICENSE).
+- **Commercial use requires a commercial licence** from XSigma: <licensing@xsigma.co.uk>.
+
+Third-party material keeps its own licence.
+<!-- license:end -->

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 def memory_copts():
     # cstdlib_include is left out: CMake skips -include cstdlib for Memory specifically
     # under Clang (compiler-instability workaround, see CMakeLists.txt), so Bazel omits

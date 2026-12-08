@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Standalone Memory library (KhwarizmiAnalytix/Memory). Public headers live under
 # include/, implementation files under src/. Include root is include/ (e.g. "allocator.h", "common/data_ptr.h").
 load("@bazel_skylib//rules:copy_file.bzl", "copy_file")

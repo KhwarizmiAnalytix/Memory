@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Tasks 0.2/0.3: GPU caching-allocator host overhead under the deterministic fake
 // runtime (no GPU). Latency percentiles plus per-op counters (heap allocations,
 // driver calls) for plan §6.1.

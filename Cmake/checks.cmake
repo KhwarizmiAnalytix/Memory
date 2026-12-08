@@ -1,15 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Compiler floors follow the selected C++ standard and are checked on every configure.
 # Validate compiler minimums on every configure, including when feature checks are cached.
 # The floor scales with the selected C++ standard: each later standard needs a strictly
 # newer compiler to even recognize the -std=/-std:c++NN flag, let alone support the
-# language — a compiler that only clears the C++17 floor fails later with a raw
+# language — a compiler that only clears a lower-standard floor fails later with a raw
 # "unrecognized command line option" instead of this clear FATAL_ERROR.
 if(DEFINED MEMORY_CXX_STANDARD AND NOT MEMORY_CXX_STANDARD STREQUAL "")
   set(_memory_checks_min_standard "${MEMORY_CXX_STANDARD}")
 elseif(DEFINED CMAKE_CXX_STANDARD AND NOT CMAKE_CXX_STANDARD STREQUAL "")
   set(_memory_checks_min_standard "${CMAKE_CXX_STANDARD}")
 else()
-  set(_memory_checks_min_standard 17)
+  set(_memory_checks_min_standard 20)
 endif()
 
 if(_memory_checks_min_standard STREQUAL "23")
@@ -24,7 +27,7 @@ if(_memory_checks_min_standard STREQUAL "23")
   # /std:c++23preview from VS 17.0 (19.30); stable /std:c++23 only in very recent toolsets.
   # https://learn.microsoft.com/en-us/cpp/build/reference/std-specify-language-standard-version
   set(_memory_checks_min_msvc 19.34)
-elseif(_memory_checks_min_standard STREQUAL "20")
+else()
   # -std=c++20 (previously only -std=c++2a).
   # https://gcc.gnu.org/gcc-10/changes.html
   set(_memory_checks_min_gcc 10.0)
@@ -35,23 +38,6 @@ elseif(_memory_checks_min_standard STREQUAL "20")
   set(_memory_checks_min_appleclang 13.0)
   # https://devblogs.microsoft.com/cppblog/msvc-cpp20-and-the-std-cpp20-switch/
   set(_memory_checks_min_msvc 19.29)
-else()
-  # C++17 baseline. Floor is set by <filesystem> (used unconditionally by Logging's
-  # string_util.h), not just language support: GCC 7.1/Clang 5.0 only have
-  # <experimental/filesystem> and lack the <filesystem> header entirely ("fatal error:
-  # filesystem: No such file or directory"), and GCC < 9.1 / Clang(LLVM) < 9.0 need an
-  # extra -lstdc++fs/-lc++fs link flag this build does not add.
-  # https://gcc.gnu.org/gcc-9/changes.html
-  set(_memory_checks_min_gcc 9.1)
-  # https://releases.llvm.org/9.0.0/projects/libcxx/docs/UsingLibcxx.html
-  set(_memory_checks_min_clang 9.0)
-  # AppleClang 11 / Xcode 11 is the first to ship the non-experimental <filesystem>
-  # header; AppleClang 10 / Xcode 10 only has <experimental/filesystem>.
-  # https://en.cppreference.com/w/cpp/compiler_support/17
-  set(_memory_checks_min_appleclang 11.0)
-  # MSVC 19.14 / VS 2017 15.7 also supports /Zc:__cplusplus, used by platform.cmake.
-  # https://learn.microsoft.com/en-us/cpp/overview/what-s-new-for-cpp-2017
-  set(_memory_checks_min_msvc 19.14)
 endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS

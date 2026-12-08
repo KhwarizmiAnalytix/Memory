@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Task 0.1: CPU allocation microbenchmarks with raw samples and p50/p95/p99.
 // Facade vs raw backend, sizes 16 B - 64 MiB, 1/2/8/32 threads, cross-thread free.
 // Not a Google Benchmark target: percentiles need raw samples (plan §6.7).

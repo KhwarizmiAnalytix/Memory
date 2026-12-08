@@ -1,8 +1,5 @@
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 // Byte copy router and completion-token driver operations (plan 4.4, task 2.6).
 // The only translation unit, besides the backends, that touches CUDA/HIP

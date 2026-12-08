@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 #pragma once
 
 // Task 8.7 experiment only (force-included into gpu/cuda_caching_allocator.cpp by the

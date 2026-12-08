@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # =============================================================================
 # Memory —
 # CMakeLists.txt
@@ -164,10 +167,10 @@ if(MEMORY_GPU_BACKEND STREQUAL "metal" AND NOT APPLE)
 endif()
 
 # C++ standard — applied to every TU in this module via CMAKE_CXX_STANDARD.
-set(MEMORY_CXX_STANDARD "20" CACHE STRING "C++ standard for Memory. Options: 17 20 23")
-set_property(CACHE MEMORY_CXX_STANDARD PROPERTY STRINGS 17 20 23)
-if(NOT MEMORY_CXX_STANDARD MATCHES "^(17|20|23)$")
-  message(FATAL_ERROR "MEMORY_CXX_STANDARD must be one of: 17 20 23")
+set(MEMORY_CXX_STANDARD "20" CACHE STRING "C++ standard for Memory. Options: 20 23")
+set_property(CACHE MEMORY_CXX_STANDARD PROPERTY STRINGS 20 23)
+if(NOT MEMORY_CXX_STANDARD MATCHES "^(20|23)$")
+  message(FATAL_ERROR "MEMORY_CXX_STANDARD must be one of: 20 23")
 endif()
 
 # Platform constraints — NUMA and memkind are Linux-only kernel/library interfaces. Silently force

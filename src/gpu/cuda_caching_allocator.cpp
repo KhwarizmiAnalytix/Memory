@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 #include "gpu/cuda_caching_allocator.h"
 
 #include <algorithm>
@@ -130,7 +133,7 @@ inline bool try_cu_vm_alloc(int device, size_t size, raw_segment& out)
         return false;
     }
     static_assert(sizeof(addr) == sizeof(void*));
-    // reinterpret_cast, not std::bit_cast: MEMORY_CXX_STANDARD=17 is supported.
+    // Keep the CUDA VM address conversion explicit at this C API boundary.
     out.ptr  = reinterpret_cast<void*>(addr);  // NOLINT(performance-no-int-to-ptr): CUDA VM API
     out.size = padded;
     out.vm   = true;

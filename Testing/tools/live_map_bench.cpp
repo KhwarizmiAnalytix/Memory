@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Build: clang++ -O2 -std=c++20 live_map_bench.cpp -o live_map_bench && ./live_map_bench
 // Result recorded in docs/memory_runtime_implementation_plan.md task 3.8.
 // Live-block map candidates for the GPU cache (plan 3.8): per-op cost of the

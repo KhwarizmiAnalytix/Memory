@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 #include <cstdio>
 #include <exception>
 // Tasks 0.2/0.3: retained async copy + token host overhead under the deterministic

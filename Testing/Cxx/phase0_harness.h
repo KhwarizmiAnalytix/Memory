@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Phase 0 measurement harness (plan §6.7, tasks 0.1/0.2/0.4).
 //
 // Header-only, dependency-free. Produces a JSON document with a manifest and raw

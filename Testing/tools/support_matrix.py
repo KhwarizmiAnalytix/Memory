@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Support matrix generated from executed manifests only (plan §9.3, task 0.6).
 
   record : run (or stat) a built test/benchmark binary and write a manifest JSON.

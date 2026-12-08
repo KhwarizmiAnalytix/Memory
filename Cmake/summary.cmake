@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Standalone configuration summary, kept separate from target and dependency wiring.
 function(memory_print_configuration_summary)
   if(NOT MEMORY_STANDALONE)

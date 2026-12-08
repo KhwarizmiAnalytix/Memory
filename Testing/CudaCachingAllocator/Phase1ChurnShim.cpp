@@ -1,10 +1,7 @@
-#include <charconv>
-/*
- * XSigma: High-Performance Computational Library
- *
- * SPDX-License-Identifier: GPL-3.0-or-later OR Commercial
- */
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
+#include <charconv>
 // Task 1.10: host-side churn replay of the Appendix B reproduction against the
 // deterministic fake runtime. The documented crash is a real-hardware, real-driver
 // observation; this harness removes the driver and GPU from the picture so the

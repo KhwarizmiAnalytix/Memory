@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """System-installed ROCm/HIP — mirrors Cmake/hip.cmake + Cmake/rocm_prefix.cmake.
 
 HIP/ROCm is a Unix (Linux) technology: the ROCm toolkit and hipcc are not
