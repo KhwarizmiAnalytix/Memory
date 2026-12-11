@@ -3,16 +3,21 @@
 
 """Supported, documented setup options. Arbitrary build-tool flags are rejected."""
 
-from typing import NotRequired, Required, TypedDict
+from typing import TypedDict
 
 
-class Option(TypedDict, total=False):
+class _OptionRequired(TypedDict):
+    name: str
+    cache: str
+    kind: str
+
+
+# typing.Required/NotRequired need Python 3.11; Ubuntu 22.04 CI images ship
+# 3.10, so the optional key lives in a total=False subclass instead.
+class Option(_OptionRequired, total=False):
     """A documented CMake option with name, cache variable, kind, and choices."""
 
-    name: Required[str]
-    cache: Required[str]
-    kind: Required[str]
-    choices: NotRequired[list[str]]
+    choices: list[str]
 
 
 OPTIONS: list[Option] = [
