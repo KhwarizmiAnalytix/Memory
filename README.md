@@ -1,9 +1,13 @@
 # Memory Library – GPU/CPU Allocation
 
-[![CI](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml/badge.svg)](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml)
-[![codecov](https://codecov.io/gh/KhwarizmiAnalytix/Memory/branch/main/graph/badge.svg)](https://codecov.io/gh/KhwarizmiAnalytix/Memory)
-[![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
+[![CI](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml)
+[![Toolchains](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/toolchains.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/toolchains.yml)
+[![Coverage](https://codecov.io/gh/KhwarizmiAnalytix/Memory/branch/main/graph/badge.svg)](https://app.codecov.io/gh/KhwarizmiAnalytix/Memory)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
+[![Platforms: Linux, macOS, Windows](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](https://github.com/KhwarizmiAnalytix/Memory/actions/workflows/ci.yml)
+[![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
+
+[Quick start](#quick-start) · [Documentation](Docs) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Issues](https://github.com/KhwarizmiAnalytix/Memory/issues)
 
 **What it is:** Unified C++20/23 memory-allocation library for GPU and CPU with three ownership models and compile-time backend selection (CUDA, HIP, Metal, or CPU-only).
 
@@ -571,6 +575,12 @@ Bazel CI uses the same action style and the options listed by
 ```sh
 python Scripts/setup_bazel.py build.test --target //Testing/... --compiler default --test-output errors
 ```
+
+## Related projects
+
+- [Logging](https://github.com/KhwarizmiAnalytix/Logging): logging with selectable backends
+- [Vectorization](https://github.com/KhwarizmiAnalytix/Vectorization): vectorized expressions on CPU and GPU
+- [Profiler](https://github.com/KhwarizmiAnalytix/Profiler): timelines and hotspot reports
 
 ## License
 
