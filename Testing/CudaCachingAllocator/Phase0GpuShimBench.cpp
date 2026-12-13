@@ -60,16 +60,14 @@ struct snap
 };
 snap take()
 {
-    return {
-        static_cast<double>(g_news.load()),
+    return {static_cast<double>(g_news.load()),
         static_cast<double>(rt::malloc_calls),
         static_cast<double>(rt::get_device_calls),
         static_cast<double>(rt::event_creates),
         static_cast<double>(rt::event_record_calls)};
 }
 
-phase0::result run(
-    std::string                                      name,
+phase0::result run(std::string                       name,
     std::vector<std::pair<std::string, std::string>> params,
     std::function<void()> const&                     op,
     bool                                             quick,
@@ -89,11 +87,10 @@ phase0::result run(
     snap const b         = take();
     g_count              = false;
     double const ops     = static_cast<double>(warmup + samples * batch);
-    r.counters           = {
-        {"driver_malloc_per_op", (b.malloc_calls - a.malloc_calls) / ops},
-        {"cudaGetDevice_per_op", (b.get_device - a.get_device) / ops},
-        {"event_create_per_op", (b.ev_create - a.ev_create) / ops},
-        {"event_record_per_op", (b.ev_record - a.ev_record) / ops}};
+    r.counters           = {{"driver_malloc_per_op", (b.malloc_calls - a.malloc_calls) / ops},
+                  {"cudaGetDevice_per_op", (b.get_device - a.get_device) / ops},
+                  {"event_create_per_op", (b.ev_create - a.ev_create) / ops},
+                  {"event_record_per_op", (b.ev_record - a.ev_record) / ops}};
 #if !defined(MEMORY_TEST_NO_GLOBAL_NEW_OVERRIDE)
     r.counters.insert(r.counters.begin(), {"heap_allocs_per_op", (b.heap - a.heap) / ops});
 #endif
@@ -105,14 +102,12 @@ static int run_main(int argc, char** argv)
 {
     bool const     quick = phase0::has_flag(argc, argv, "--quick");
     std::string    out   = phase0::arg_value(argc, argv, "--out", "gpu_shim.json");
-    phase0::report rep(
-        "gpu_cache_shim_host_overhead",
+    phase0::report rep("gpu_cache_shim_host_overhead",
         "deterministic runtime shim (HIP labels); no GPU; host cost only",
         phase0::arg_value(argc, argv, "--repo", "."));
     rep.set_build(phase0::compiler_string(), phase0::kNdebug);
     rep.set_evidence("hip", "shim");
-    rep.note(
-        "fake_driver",
+    rep.note("fake_driver",
         "cudaMalloc/cudaFree are malloc/free; events never block; driver latency excluded");
     rep.note("quick", quick ? "yes (reduced samples; not baseline-grade)" : "no");
     rep.note("single_thread", "lock contention is not measured here (task 8.1)");
@@ -130,7 +125,7 @@ static int run_main(int argc, char** argv)
         rep.add(run(
             "warm_alloc_free",
             {{"size_bytes", std::to_string(size)},
-             {"workload", "allocate+deallocate, block cached"}},
+                {"workload", "allocate+deallocate, block cached"}},
             [&]
             {
                 void* p = a.allocate(size);
@@ -147,7 +142,7 @@ static int run_main(int argc, char** argv)
         rep.add(run(
             "split_merge",
             {{"size_bytes", "512"},
-             {"workload", "two 512 B allocs split from a cached segment, freed (merge)"}},
+                {"workload", "two 512 B allocs split from a cached segment, freed (merge)"}},
             [&]
             {
                 void* x = a.allocate(512);
@@ -167,9 +162,9 @@ static int run_main(int argc, char** argv)
         rep.add(run(
             "alloc_record_streams_free",
             {{"size_bytes", "4096"},
-             {"cross_streams", std::to_string(streams)},
-             {"workload",
-              "allocate, record_stream on N other streams, deallocate (events fake-ready)"}},
+                {"cross_streams", std::to_string(streams)},
+                {"workload",
+                    "allocate, record_stream on N other streams, deallocate (events fake-ready)"}},
             [&]
             {
                 void* p = a.allocate(4096);

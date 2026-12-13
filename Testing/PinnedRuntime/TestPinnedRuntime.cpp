@@ -423,8 +423,7 @@ TEST_F(PinnedRuntime, BufferDestructorFailureIsCountedNotThrown)
         rt::fail_host_free = true;
     });
     rt::fail_host_free = false;
-    EXPECT_EQ(
-        before + 1,
+    EXPECT_EQ(before + 1,
         memory::cleanup_diagnostic::failure_count(memory::cleanup_source::pinned_buffer));
     EXPECT_EQ(512U, pool.stats().bytes_pending);  // quarantined, never recycled
     pool.set_max_cached_bytes(std::numeric_limits<std::size_t>::max());

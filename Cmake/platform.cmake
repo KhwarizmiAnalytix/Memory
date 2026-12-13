@@ -2,24 +2,39 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
-  message(STATUS "Emscripten: enabling WebAssembly exception handling (-fwasm-exceptions)")
-  # Enable exceptions because XSigma and third party code rely on C++ exceptions. Allow C++ to
-  # catch exceptions. Emscripten disables it by default due to high overhead. Generate helper
-  # functions to get stack traces for uncaught exceptions
+  message(
+    STATUS
+      "Emscripten: enabling WebAssembly exception handling (-fwasm-exceptions)"
+  )
+  # Enable exceptions because XSigma and third party code rely on C++
+  # exceptions. Allow C++ to catch exceptions. Emscripten disables it by default
+  # due to high overhead. Generate helper functions to get stack traces for
+  # uncaught exceptions
   string(APPEND CMAKE_CXX_FLAGS " -fwasm-exceptions")
   string(APPEND CMAKE_C_FLAGS " -fwasm-exceptions")
-  string(APPEND CMAKE_EXE_LINKER_FLAGS " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1")
-  string(APPEND CMAKE_SHARED_LINKER_FLAGS " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1")
-  string(APPEND CMAKE_MODULE_LINKER_FLAGS " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1")
+  string(APPEND CMAKE_EXE_LINKER_FLAGS
+         " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1"
+  )
+  string(APPEND CMAKE_SHARED_LINKER_FLAGS
+         " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1"
+  )
+  string(APPEND CMAKE_MODULE_LINKER_FLAGS
+         " -fwasm-exceptions -sEXCEPTION_STACK_TRACES=1"
+  )
   # Consumers linking to XSigma also need to add the exception flag.
   if(TARGET XSigmaPlatform)
-    target_link_options(XSigmaPlatform INTERFACE "-fwasm-exceptions" "-sEXCEPTION_STACK_TRACES=1")
+    target_link_options(
+      XSigmaPlatform INTERFACE "-fwasm-exceptions" "-sEXCEPTION_STACK_TRACES=1"
+    )
   endif()
   if(PROJECT_WEBASSEMBLY_THREADS)
-    message(STATUS "Emscripten: enabling pthreads (-pthread -Wno-pthreads-mem-growth)")
-    # Remove after https://github.com/WebAssembly/design/issues/1271 is closed Set Wno flag
-    # globally because even though the flag is added in XSigmaCompilerWarningFlags.cmake,
-    # wrapping tools do not link with `XSigmaPlatform`
+    message(
+      STATUS "Emscripten: enabling pthreads (-pthread -Wno-pthreads-mem-growth)"
+    )
+    # Remove after https://github.com/WebAssembly/design/issues/1271 is closed
+    # Set Wno flag globally because even though the flag is added in
+    # XSigmaCompilerWarningFlags.cmake, wrapping tools do not link with
+    # `XSigmaPlatform`
     string(APPEND CMAKE_CXX_FLAGS " -pthread -Wno-pthreads-mem-growth")
     string(APPEND CMAKE_C_FLAGS " -pthread -Wno-pthreads-mem-growth")
     string(APPEND CMAKE_EXE_LINKER_FLAGS " -pthread")
@@ -27,7 +42,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
     string(APPEND CMAKE_MODULE_LINKER_FLAGS " -pthread")
     # Consumers linking to XSigma also need to add the pthread flag.
     if(TARGET XSigmaPlatform)
-      target_compile_options(XSigmaPlatform INTERFACE "-pthread" "-Wno-pthreads-mem-growth")
+      target_compile_options(
+        XSigmaPlatform INTERFACE "-pthread" "-Wno-pthreads-mem-growth"
+      )
       target_link_options(XSigmaPlatform INTERFACE "-pthread")
     endif()
   endif()
@@ -56,18 +73,19 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND MINGW)
   string(APPEND CMAKE_MODULE_LINKER_FLAGS " -mthreads")
 endif()
 
-if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT
-                                                            STREQUAL "GNU")
+if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+                 AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
 )
   message(STATUS "MSVC compiler detected: applying MSVC-specific flags")
-  # Use the highest warning level for visual c++ compiler. set(CMAKE_CXX_WARNING_LEVEL 4)
-  # if(CMAKE_CXX_FLAGS MATCHES "/W[0-4]") string(REGEX REPLACE "/W[0-4]" "/W4" CMAKE_CXX_FLAGS
-  # "${CMAKE_CXX_FLAGS}") else() set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4") endif() Enable C++20
+  # Use the highest warning level for visual c++ compiler.
+  # set(CMAKE_CXX_WARNING_LEVEL 4) if(CMAKE_CXX_FLAGS MATCHES "/W[0-4]")
+  # string(REGEX REPLACE "/W[0-4]" "/W4" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+  # else() set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4") endif() Enable C++20
   # support: /Zc:__cplusplus
   message(STATUS "  MSVC: enabling C++20 __cplusplus macro (/Zc:__cplusplus)")
   string(APPEND CMAKE_CXX_FLAGS " /Zc:__cplusplus")
-  # Treat warnings as errors set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /WX") Disable C4244: conversion
-  # warnings
+  # Treat warnings as errors set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /WX")
+  # Disable C4244: conversion warnings
   message(
     STATUS
       "  MSVC: disabling conversion/truncation/signed warnings (/wd4244 /wd4267 /wd4715 /wd4018)"
@@ -81,13 +99,18 @@ if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_F
   set(CMAKE_CXX_MP_NUM_PROCESSORS ${PROCESSOR_COUNT}
       CACHE STRING "The maximum number of processes for the /MP flag"
   )
-  if(CMAKE_CXX_MP_FLAG AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_GENERATOR MATCHES
-                                                                           "Ninja")
+  if(CMAKE_CXX_MP_FLAG AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+                                AND CMAKE_GENERATOR MATCHES "Ninja")
   )
-    message(STATUS "  MSVC: parallel compilation enabled (/MP${CMAKE_CXX_MP_NUM_PROCESSORS})")
+    message(
+      STATUS
+        "  MSVC: parallel compilation enabled (/MP${CMAKE_CXX_MP_NUM_PROCESSORS})"
+    )
     string(APPEND CMAKE_CXX_FLAGS " /MP${CMAKE_CXX_MP_NUM_PROCESSORS}")
     string(APPEND CMAKE_C_FLAGS " /MP${CMAKE_CXX_MP_NUM_PROCESSORS}")
-  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_GENERATOR MATCHES "Ninja")
+  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_GENERATOR MATCHES
+                                                    "Ninja"
+  )
     message(STATUS "  Clang/Ninja: skipping /MP — Ninja handles parallelism")
   endif()
 
@@ -100,16 +123,16 @@ if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_F
   # invocations, even with /FS. Embed debug info in each object instead.
   # Normalize legacy CMake defaults as well as CMP0141's target default.
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
-  set(_memory_debug_configs Debug Release RelWithDebInfo MinSizeRel ${CMAKE_CONFIGURATION_TYPES}
-                            ${CMAKE_BUILD_TYPE}
+  set(_memory_debug_configs Debug Release RelWithDebInfo MinSizeRel
+                            ${CMAKE_CONFIGURATION_TYPES} ${CMAKE_BUILD_TYPE}
   )
   list(REMOVE_DUPLICATES _memory_debug_configs)
   foreach(_language C CXX)
     foreach(_config IN LISTS _memory_debug_configs)
       string(TOUPPER "${_config}" _config_upper)
       set(_flags_var "CMAKE_${_language}_FLAGS_${_config_upper}")
-      string(REGEX REPLACE "(^|[ \t])[-/]Z[iI]([ \t]|$)" "\\1/Z7\\2" ${_flags_var}
-                           "${${_flags_var}}"
+      string(REGEX REPLACE "(^|[ \t])[-/]Z[iI]([ \t]|$)" "\\1/Z7\\2"
+                           ${_flags_var} "${${_flags_var}}"
       )
     endforeach()
   endforeach()
@@ -132,35 +155,42 @@ endif()
 # Windows CRT (cl.exe, clang-cl, clang++ with MSVC CRT).  MinGW ships its own
 # CRT that does not use these macros, so it is excluded.
 if(WIN32 AND NOT MINGW)
-  add_definitions(-D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE -D_CRT_SECURE_NO_WARNINGS)
+  add_definitions(
+    -D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE
+    -D_CRT_SECURE_NO_WARNINGS
+  )
   add_definitions(-D_SCL_SECURE_NO_DEPRECATE -D_SCL_SECURE_NO_WARNINGS)
 endif()
 
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   message(STATUS "Clang on Windows: applying Clang-specific flags")
 
-  # Colored diagnostics — Ninja relays Clang's ANSI codes correctly; MSVC color codes are not
+  # Colored diagnostics — Ninja relays Clang's ANSI codes correctly; MSVC color
+  # codes are not
   string(APPEND CMAKE_CXX_FLAGS " -fcolor-diagnostics")
   string(APPEND CMAKE_C_FLAGS " -fcolor-diagnostics")
 
-  # Suppress spurious warnings that fire when MSVC-style flags are mixed with Clang
+  # Suppress spurious warnings that fire when MSVC-style flags are mixed with
+  # Clang
   string(APPEND CMAKE_CXX_FLAGS " -Wno-unused-command-line-argument")
   string(APPEND CMAKE_C_FLAGS " -Wno-unused-command-line-argument")
 
   # MSVC CRT marks getenv/strcpy/etc. with __declspec(deprecated) under Clang;
-  # _CRT_SECURE_NO_WARNINGS removes the #pragma form but not the __declspec form, so Clang still
-  # fires -Wdeprecated-declarations
+  # _CRT_SECURE_NO_WARNINGS removes the #pragma form but not the __declspec
+  # form, so Clang still fires -Wdeprecated-declarations
   string(APPEND CMAKE_CXX_FLAGS " -Wno-deprecated-declarations")
   string(APPEND CMAKE_C_FLAGS " -Wno-deprecated-declarations")
 
-  # Third-party C code (e.g. mimalloc) uses old-style K&R function declarations without prototypes
+  # Third-party C code (e.g. mimalloc) uses old-style K&R function declarations
+  # without prototypes
   string(APPEND CMAKE_C_FLAGS " -Wno-strict-prototypes")
 
   if(CMAKE_GENERATOR MATCHES "Ninja")
     message(STATUS "  Clang/Ninja/Windows: applying Ninja-specific adjustments")
 
     if(NOT MSVC)
-      # Plain clang++ driver: emit CodeView debug info so WinDbg / VS can read symbols
+      # Plain clang++ driver: emit CodeView debug info so WinDbg / VS can read
+      # symbols
       string(APPEND CMAKE_CXX_FLAGS " -gcodeview")
       string(APPEND CMAKE_C_FLAGS " -gcodeview")
     endif()
@@ -169,10 +199,10 @@ endif()
 
 # On macOS with a Homebrew LLVM clang, standalone Memory links LLVM's libc++
 # (from lib/c++). These directory link options are inherited by the bundled
-# Logging added later, so every library in the process shares one libc++ and
-# one std::exception typeinfo: cross-library catch (const std::exception &)
-# works. When Memory is nested, the top-level project picks the C++ runtime,
-# and Memory inherits it. AppleClang uses the SDK headers and system libc++.
+# Logging added later, so every library in the process shares one libc++ and one
+# std::exception typeinfo: cross-library catch (const std::exception &) works.
+# When Memory is nested, the top-level project picks the C++ runtime, and Memory
+# inherits it. AppleClang uses the SDK headers and system libc++.
 if(APPLE AND MEMORY_STANDALONE AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   if(DEFINED MEMORY_LLVM_INSTALL_PREFIX AND MEMORY_LLVM_INSTALL_PREFIX)
     set(_memory_llvm_prefix "${MEMORY_LLVM_INSTALL_PREFIX}")
@@ -204,7 +234,8 @@ if(UNIX AND NOT APPLE)
   include(CheckCCompilerFlag)
   include(CheckCXXSourceCompiles)
 
-  # Append flag to CMAKE_CXX_FLAGS and CMAKE_C_FLAGS if both compilers accept it.
+  # Append flag to CMAKE_CXX_FLAGS and CMAKE_C_FLAGS if both compilers accept
+  # it.
   macro(_memory_add_compile_flag _flag)
     string(MAKE_C_IDENTIFIER "${_flag}" _id)
     check_cxx_compiler_flag("${_flag}" _CXX_HAS${_id})
@@ -220,7 +251,8 @@ if(UNIX AND NOT APPLE)
   endmacro()
 
   # Append flag to all linker flag variables if the linker accepts it. Uses
-  # CMAKE_REQUIRED_LINK_OPTIONS (CMake >= 3.14) since check_linker_flag needs 3.18.
+  # CMAKE_REQUIRED_LINK_OPTIONS (CMake >= 3.14) since check_linker_flag needs
+  # 3.18.
   macro(_memory_add_linker_flag _flag)
     string(MAKE_C_IDENTIFIER "${_flag}" _id)
     set(CMAKE_REQUIRED_LINK_OPTIONS "${_flag}")
@@ -250,12 +282,14 @@ endif()
 # everywhere else (except Clang, which has exhibited compiler instability with
 # forced `-include cstdlib` on large translation units in some versions).
 function(memory_apply_platform_compile_flags target)
-  if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT
-                                                              STREQUAL "GNU")
+  if(MSVC AND NOT (CMAKE_CXX_COMPILER_ID STREQUAL "Clang"
+                   AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
   )
     # Exclude CUDA: nvcc's frontend does not recognize the bare MSVC-style /WX
     # flag and misparses it as a second input file.
-    target_compile_options(${target} PRIVATE $<$<NOT:$<COMPILE_LANGUAGE:CUDA>>:/WX>)
+    target_compile_options(
+      ${target} PRIVATE $<$<NOT:$<COMPILE_LANGUAGE:CUDA>>:/WX>
+    )
   elseif(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     target_compile_options(${target} PRIVATE -include cstdlib)
   endif()

@@ -25,8 +25,7 @@ namespace memory::gpu
 //   - Dropped entries increment a loss counter visible at snapshot time.
 //   - copy() produces a std::vector snapshot without clearing the ring.
 //   - clear() resets both read and write positions and the loss count.
-template <typename Entry>
-class bounded_trace_ring
+template <typename Entry> class bounded_trace_ring
 {
 public:
     explicit bounded_trace_ring(size_t capacity = 0)

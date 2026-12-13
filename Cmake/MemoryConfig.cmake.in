@@ -3,8 +3,7 @@
 
 @PACKAGE_INIT@
 
-# Memory CMake configuration file
-# Enables: find_package(Memory REQUIRED)
+# Memory CMake configuration file Enables: find_package(Memory REQUIRED)
 
 include(CMakeFindDependencyMacro)
 
@@ -24,11 +23,12 @@ if(Memory_HAS_PROFILER AND NOT TARGET Profiler::Profiler)
   find_dependency(Profiler)
 endif()
 
-# Static packages only: libMemory.a does not absorb its PRIVATE allocator/runtime
-# dependencies, so consumers must link them. Memory/CMakeLists.txt links the
-# local wrapper targets through $<BUILD_INTERFACE:...> (they have no installed
-# identity), so recreate them here and attach them LINK_ONLY below. CUDA::* and
-# hip::host are real package targets already named in MemoryTargets.cmake.
+# Static packages only: libMemory.a does not absorb its PRIVATE
+# allocator/runtime dependencies, so consumers must link them.
+# Memory/CMakeLists.txt links the local wrapper targets through
+# $<BUILD_INTERFACE:...> (they have no installed identity), so recreate them
+# here and attach them LINK_ONLY below. CUDA::* and hip::host are real package
+# targets already named in MemoryTargets.cmake.
 set(Memory_STATIC @MEMORY_PACKAGE_STATIC@)
 set(_memory_static_deps "")
 if(Memory_STATIC)
@@ -67,7 +67,9 @@ if(Memory_STATIC)
       include("${CMAKE_CURRENT_LIST_DIR}/FindNuma.cmake")
       if(NOT Numa_FOUND)
         set(Memory_FOUND FALSE)
-        set(Memory_NOT_FOUND_MESSAGE "Memory (static) requires libnuma, which was not found")
+        set(Memory_NOT_FOUND_MESSAGE
+            "Memory (static) requires libnuma, which was not found"
+        )
         return()
       endif()
       add_library(Numa::numa INTERFACE IMPORTED)
@@ -84,23 +86,30 @@ endif()
 
 foreach(_memory_dep IN LISTS _memory_static_deps)
   set_property(
-    TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES "$<LINK_ONLY:${_memory_dep}>"
+    TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES
+                                          "$<LINK_ONLY:${_memory_dep}>"
   )
 endforeach()
 unset(_memory_static_deps)
 
-# MemoryTargets.cmake's INTERFACE_LINK_LIBRARIES does not list Logging::Logging /
-# Profiler::Profiler: Memory/CMakeLists.txt links them through
+# MemoryTargets.cmake's INTERFACE_LINK_LIBRARIES does not list Logging::Logging
+# / Profiler::Profiler: Memory/CMakeLists.txt links them through
 # $<BUILD_INTERFACE:...> because both are normally built in-tree
 # (submodule/FetchContent, not find_package()), and a non-IMPORTED, non-exported
 # target in a dependent's link interface makes install(EXPORT MemoryTargets)
-# fail outright ("which requires target Logging that is not in any export
-# set"). Re-attach them here now that find_dependency() above has guaranteed
-# real (IMPORTED) targets exist, so consumers of installed Memory::Memory still
-# get the transitive link Memory's public headers require.
-set_property(TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES Logging::Logging)
+# fail outright ("which requires target Logging that is not in any export set").
+# Re-attach them here now that find_dependency() above has guaranteed real
+# (IMPORTED) targets exist, so consumers of installed Memory::Memory still get
+# the transitive link Memory's public headers require.
+set_property(
+  TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES
+                                        Logging::Logging
+)
 if(Memory_HAS_PROFILER)
-  set_property(TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES Profiler::Profiler)
+  set_property(
+    TARGET Memory::Memory APPEND PROPERTY INTERFACE_LINK_LIBRARIES
+                                          Profiler::Profiler
+  )
 endif()
 
 # Report optional backend/allocator selection to downstream packages.

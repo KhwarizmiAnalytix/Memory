@@ -84,12 +84,10 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
         if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION &&
             ep->ExceptionRecord->NumberParameters >= 2)
         {
-            fprintf(
-                report,
+            fprintf(report,
                 "Access type    : %s\n",
                 ep->ExceptionRecord->ExceptionInformation[0] == 1 ? "write" : "read");
-            fprintf(
-                report,
+            fprintf(report,
                 "Fault address  : 0x%llx\n",
                 static_cast<unsigned long long>(ep->ExceptionRecord->ExceptionInformation[1]));
         }
@@ -118,8 +116,7 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
         fprintf(report, "\nStack trace (innermost first):\n");
         for (int i = 0; i < 64; ++i)
         {
-            BOOL ok = StackWalk64(
-                IMAGE_FILE_MACHINE_AMD64,
+            BOOL ok = StackWalk64(IMAGE_FILE_MACHINE_AMD64,
                 proc,
                 GetCurrentThread(),
                 &frame,
@@ -142,8 +139,7 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
             {
                 if (SymGetLineFromAddr64(proc, frame.AddrPC.Offset, &disp, &line))
                 {
-                    fprintf(
-                        report,
+                    fprintf(report,
                         "  #%02d  %s+%llu  [%s:%lu]  (0x%016llx)\n",
                         i,
                         sym->Name,
@@ -154,8 +150,7 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
                 }
                 else
                 {
-                    fprintf(
-                        report,
+                    fprintf(report,
                         "  #%02d  %s+%llu  (0x%016llx)\n",
                         i,
                         sym->Name,
@@ -165,8 +160,7 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
             }
             else
             {
-                fprintf(
-                    report,
+                fprintf(report,
                     "  #%02d  0x%016llx  (no symbol)\n",
                     i,
                     static_cast<unsigned long long>(frame.AddrPC.Offset));
@@ -180,8 +174,7 @@ static LONG WINAPI churn_crash_handler(EXCEPTION_POINTERS* ep) noexcept
     }
 
     // Write a full minidump alongside the text report for WinDBG / llvm-symbolizer.
-    HANDLE dmpfile = CreateFileA(
-        "churn_crash.dmp",
+    HANDLE dmpfile = CreateFileA("churn_crash.dmp",
         GENERIC_WRITE,
         0,
         nullptr,

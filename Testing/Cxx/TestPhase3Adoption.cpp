@@ -33,8 +33,7 @@ TEST_F(Phase3Adoption, allocate_adopted_basic)
     T*     raw_ptr = new T[100];
     size_t count   = 100;
 
-    auto adopted = allocator<T>::allocate_adopted(
-        raw_ptr,
+    auto adopted = allocator<T>::allocate_adopted(raw_ptr,
         count,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -47,8 +46,7 @@ TEST_F(Phase3Adoption, allocate_adopted_basic)
 TEST_F(Phase3Adoption, allocate_adopted_null_pointer_throws)
 {
     auto no_op = [](T*, size_t, execution_context const&) {};
-    EXPECT_THROW(
-        allocator<T>::allocate_adopted(nullptr, 100, execution_context::cpu(), no_op),
+    EXPECT_THROW(allocator<T>::allocate_adopted(nullptr, 100, execution_context::cpu(), no_op),
         std::invalid_argument);
 }
 
@@ -56,8 +54,7 @@ TEST_F(Phase3Adoption, allocate_adopted_zero_count_throws)
 {
     T*   raw_ptr = new T[100];
     auto no_op   = [](T*, size_t, execution_context const&) {};
-    EXPECT_THROW(
-        allocator<T>::allocate_adopted(raw_ptr, 0, execution_context::cpu(), no_op),
+    EXPECT_THROW(allocator<T>::allocate_adopted(raw_ptr, 0, execution_context::cpu(), no_op),
         std::invalid_argument);
     delete[] raw_ptr;
 }
@@ -66,12 +63,10 @@ TEST_F(Phase3Adoption, allocate_adopted_null_deleter_throws)
 {
     // P1.8: explicit deleter is required; null deleter must throw.
     T* raw_ptr = new T[10];
-    EXPECT_THROW(
-        allocator<T>::allocate_adopted(
-            raw_ptr,
-            10,
-            execution_context::cpu(),
-            std::function<void(T*, size_t, execution_context const&)>{}),
+    EXPECT_THROW(allocator<T>::allocate_adopted(raw_ptr,
+                     10,
+                     execution_context::cpu(),
+                     std::function<void(T*, size_t, execution_context const&)>{}),
         std::invalid_argument);
     delete[] raw_ptr;
 }
@@ -82,8 +77,7 @@ TEST_F(Phase3Adoption, allocate_adopted_with_custom_deleter)
     T*         raw_ptr        = new T[50];
 
     {
-        auto adopted = allocator<T>::allocate_adopted(
-            raw_ptr,
+        auto adopted = allocator<T>::allocate_adopted(raw_ptr,
             50,
             execution_context::cpu(),
             [](T* p, size_t, execution_context const&)
@@ -101,8 +95,7 @@ TEST_F(Phase3Adoption, allocate_adopted_with_noop_deleter)
     // Caller takes ownership of raw_ptr; no-op deleter signals intent explicitly.
     T* raw_ptr = new T[30];
     {
-        auto adopted = allocator<T>::allocate_adopted(
-            raw_ptr,
+        auto adopted = allocator<T>::allocate_adopted(raw_ptr,
             30,
             execution_context::cpu(),
             [](T*, size_t, execution_context const&) { /* caller manages lifetime */ });
@@ -116,8 +109,7 @@ TEST_F(Phase3Adoption, allocate_adopted_copy_increments_refcount)
     T*     raw_ptr = new T[20];
     size_t count   = 20;
 
-    auto adopted1 = allocator<T>::allocate_adopted(
-        raw_ptr,
+    auto adopted1 = allocator<T>::allocate_adopted(raw_ptr,
         count,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -138,8 +130,7 @@ TEST_F(Phase3Adoption, allocate_adopted_move_transfers_ownership)
     T*     raw_ptr = new T[15];
     size_t count   = 15;
 
-    auto adopted1 = allocator<T>::allocate_adopted(
-        raw_ptr,
+    auto adopted1 = allocator<T>::allocate_adopted(raw_ptr,
         count,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -158,14 +149,12 @@ TEST_F(Phase3Adoption, allocate_adopted_allocation_id_unique)
     T* raw_ptr1 = new T[10];
     T* raw_ptr2 = new T[10];
 
-    auto adopted1 = allocator<T>::allocate_adopted(
-        raw_ptr1,
+    auto adopted1 = allocator<T>::allocate_adopted(raw_ptr1,
         10,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
 
-    auto adopted2 = allocator<T>::allocate_adopted(
-        raw_ptr2,
+    auto adopted2 = allocator<T>::allocate_adopted(raw_ptr2,
         10,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -220,8 +209,7 @@ TEST_F(Phase3RetainedTransfer, copy_async_retained_basic)
 TEST_F(Phase3RetainedTransfer, copy_async_retained_null_source_throws)
 {
     auto empty_ptr = retained_ptr<T>();
-    auto to        = allocator<T>::allocate_adopted(
-        new T[5],
+    auto to        = allocator<T>::allocate_adopted(new T[5],
         5,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -231,8 +219,7 @@ TEST_F(Phase3RetainedTransfer, copy_async_retained_null_source_throws)
 
 TEST_F(Phase3RetainedTransfer, copy_async_retained_null_destination_throws)
 {
-    auto from = allocator<T>::allocate_adopted(
-        new T[5],
+    auto from      = allocator<T>::allocate_adopted(new T[5],
         5,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -360,8 +347,7 @@ TEST_F(Phase3RetainedService, service_integration_with_allocate_adopted)
     auto& service = retained_operation_service::instance();
 
     T*   raw_ptr = new T[20];
-    auto adopted = allocator<T>::allocate_adopted(
-        raw_ptr,
+    auto adopted = allocator<T>::allocate_adopted(raw_ptr,
         20,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -397,14 +383,12 @@ TEST_F(Phase3Integration, adopt_copy_and_verify)
     T*      raw_dst  = new T[5];
     std::fill(raw_src, raw_src + 5, expected);
 
-    auto src_adopted = allocator<T>::allocate_adopted(
-        raw_src,
+    auto src_adopted = allocator<T>::allocate_adopted(raw_src,
         5,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
 
-    auto dst_adopted = allocator<T>::allocate_adopted(
-        raw_dst,
+    auto dst_adopted = allocator<T>::allocate_adopted(raw_dst,
         5,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });
@@ -424,8 +408,7 @@ TEST_F(Phase3Integration, adopt_multiple_copies_share_ownership)
     T* raw_ptr = new T[10];
     std::fill(raw_ptr, raw_ptr + 10, 7.0f);
 
-    auto adopted1 = allocator<T>::allocate_adopted(
-        raw_ptr,
+    auto adopted1 = allocator<T>::allocate_adopted(raw_ptr,
         10,
         execution_context::cpu(),
         [](T* p, size_t, execution_context const&) { delete[] p; });

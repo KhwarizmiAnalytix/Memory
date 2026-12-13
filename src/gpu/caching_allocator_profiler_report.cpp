@@ -8,17 +8,15 @@
 namespace memory::gpu
 {
 
-void report_caching_allocator_delta(
-    void*                      ptr,
-    const unified_cache_stats& before,
-    const unified_cache_stats& after,
-    int                        device_index,
-    int16_t                    device_type)
+void report_caching_allocator_delta(void* ptr,
+    const unified_cache_stats&            before,
+    const unified_cache_stats&            after,
+    int                                   device_index,
+    int16_t                               device_type)
 {
     const auto delta =
         static_cast<int64_t>(after.bytes_allocated) - static_cast<int64_t>(before.bytes_allocated);
-    report_caching_allocator_event(
-        ptr,
+    report_caching_allocator_event(ptr,
         delta,
         after.bytes_allocated.load(std::memory_order_relaxed),
         after.bytes_reserved.load(std::memory_order_relaxed),

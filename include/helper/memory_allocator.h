@@ -44,10 +44,9 @@ MEMORY_FORCE_INLINE MEMORY_FUNCTION_CONSTEXPR std::size_t default_alignment() no
     return MEMORY_ALIGNMENT;
 }
 
-MEMORY_API void* allocate(
-    std::size_t      nbytes,
-    std::size_t      alignment = default_alignment(),
-    init_policy_enum init      = init_policy_enum::UNINITIALIZED);
+MEMORY_API void* allocate(std::size_t nbytes,
+    std::size_t                       alignment = default_alignment(),
+    init_policy_enum                  init      = init_policy_enum::UNINITIALIZED);
 
 MEMORY_API void free(void* ptr, std::size_t nbytes = 0) noexcept;
 

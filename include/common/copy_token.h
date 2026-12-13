@@ -223,9 +223,8 @@ public:
         detail::driver_result const result = detail::token_stream_wait(state_->event, consumer);
         if (result.status != detail::driver_status::ok)
         {
-            throw std::runtime_error(
-                std::string("copy_token::stream_wait() failed: ") +
-                detail::driver_error_string(result.code));
+            throw std::runtime_error(std::string("copy_token::stream_wait() failed: ") +
+                                     detail::driver_error_string(result.code));
         }
 #else
         (void)consumer;
@@ -257,9 +256,8 @@ public:
             detail::token_event_create(state_->ctx.device_index(), &created);
         if (result.status != detail::driver_status::ok)
         {
-            throw std::runtime_error(
-                std::string("copy_token: event creation failed: ") +
-                detail::driver_error_string(result.code));
+            throw std::runtime_error(std::string("copy_token: event creation failed: ") +
+                                     detail::driver_error_string(result.code));
         }
         state_->event         = created;
         state_->event_created = true;
@@ -275,9 +273,8 @@ public:
                 state_->ctx.device_index(), state_->event, state_->ctx.stream);
             if (result.status != detail::driver_status::ok)
             {
-                throw std::runtime_error(
-                    std::string("copy_token: event recording failed: ") +
-                    detail::driver_error_string(result.code));
+                throw std::runtime_error(std::string("copy_token: event recording failed: ") +
+                                         detail::driver_error_string(result.code));
             }
             state_->event_recorded.store(true, std::memory_order_release);
         }

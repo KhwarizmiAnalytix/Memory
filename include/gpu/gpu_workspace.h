@@ -124,8 +124,7 @@ public:
     }
 
     // Typed convenience: acquire count * sizeof(T) bytes.
-    template <typename T>
-    T* acquire(size_t count)
+    template <typename T> T* acquire(size_t count)
     {
         if (sizeof(T) != 0 && count > std::numeric_limits<size_t>::max() / sizeof(T))
         {
@@ -143,8 +142,7 @@ public:
     // while slices are live.
     void reset()
     {
-        LOGGING_CHECK(
-            cursor_ == 0,
+        LOGGING_CHECK(cursor_ == 0,
             "gpu_workspace::reset called while slices are still acquired (cursor > 0); "
             "call release() before reset()");
         release_backing();
@@ -158,8 +156,7 @@ public:
     // std::runtime_error with the workspace unchanged. Same stream: no check.
     void rebind(execution_context ctx)
     {
-        LOGGING_CHECK(
-            cursor_ == 0,
+        LOGGING_CHECK(cursor_ == 0,
             "gpu_workspace::rebind called while slices are still acquired (cursor > 0); "
             "call release() before rebind()");
         if (backing_ != nullptr)

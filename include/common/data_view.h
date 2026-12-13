@@ -19,11 +19,9 @@
 
 namespace memory
 {
-template <typename value_t>
-struct data_ptr;
+template <typename value_t> struct data_ptr;
 
-template <typename value_t>
-class retained_ptr;
+template <typename value_t> class retained_ptr;
 
 /**
  * Identity of the allocation a view windows into (plan 4.3, task 2.5): the
@@ -31,8 +29,7 @@ class retained_ptr;
  * slice keeps all three. Memory not owned by this library (borrow()) has an
  * invalid id: it has no provenance the allocators could look up.
  */
-template <typename value_t>
-struct storage_ref
+template <typename value_t> struct storage_ref
 {
     value_t*      base{nullptr};
     allocation_id id;
@@ -47,8 +44,7 @@ struct storage_ref
  * destructor does not free. Construct from a data_ptr (full view or a slice).
  * Foreign memory that is not owned by a data_ptr uses borrow().
  */
-template <typename value_t>
-struct data_view
+template <typename value_t> struct data_view
 {
     using allocator_t = allocator<value_t>;
     using stream_t    = allocator_t::stream_t;
@@ -76,18 +72,15 @@ struct data_view
         return data_view(data_ + offset, n, ref_, stream_);
     }
 
-    static DATA_VIEW_GPU_CALLABLE MEMORY_FORCE_INLINE data_view borrow(
-        value_t*    data,
-        size_t      size,
-        device_enum type,
-        int         device_index = 0,
-        stream_t    stream       = nullptr) noexcept
+    static DATA_VIEW_GPU_CALLABLE MEMORY_FORCE_INLINE data_view borrow(value_t* data,
+        size_t                                                                  size,
+        device_enum                                                             type,
+        int                                                                     device_index = 0,
+        stream_t stream = nullptr) noexcept
     {
-        return data_view(
-            data,
+        return data_view(data,
             size,
-            storage_ref<value_t>{
-                data,
+            storage_ref<value_t>{data,
                 allocation_id{},
                 memory::device{type, static_cast<std::int16_t>(device_index)},
                 storage_provenance::adopted},
@@ -136,8 +129,8 @@ struct data_view
     }
 
 private:
-    DATA_VIEW_GPU_CALLABLE MEMORY_FORCE_INLINE
-    data_view(value_t* data, size_t size, storage_ref<value_t> const& ref, stream_t stream) noexcept
+    DATA_VIEW_GPU_CALLABLE MEMORY_FORCE_INLINE data_view(
+        value_t* data, size_t size, storage_ref<value_t> const& ref, stream_t stream) noexcept
         : data_(data), size_(size), ref_(ref), stream_(stream), aligned_(is_ptr_aligned(data))
     {
     }
@@ -160,11 +153,9 @@ private:
 // include the unique-owner header.
 template <typename value_t>
 MEMORY_FORCE_INLINE data_view<value_t>::data_view(retained_ptr<value_t> const& owner) noexcept
-    : data_view(
-          owner.data(),
+    : data_view(owner.data(),
           owner.size(),
-          storage_ref<value_t>{
-              owner.base(),
+          storage_ref<value_t>{owner.base(),
               allocation_id{owner.identity().alloc_id},
               owner.ctx().dev,
               owner.provenance()},

@@ -19,8 +19,7 @@ MEMORYTEST(PinnedMemory, empty_and_overflow)
     EXPECT_EQ(nullptr, empty.data());
     EXPECT_EQ(0U, empty.size());
     EXPECT_TRUE(empty.reset());
-    EXPECT_THROW(
-        (void)memory::pinned_buffer<double>(std::numeric_limits<std::size_t>::max()),
+    EXPECT_THROW((void)memory::pinned_buffer<double>(std::numeric_limits<std::size_t>::max()),
         std::length_error);
     pinned_memory_allocator allocator;
     EXPECT_EQ(nullptr, allocator.allocate(0));

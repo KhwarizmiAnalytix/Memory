@@ -61,8 +61,7 @@ struct counts
 
 counts snapshot()
 {
-    return {
-        static_cast<double>(g_news.load()),
+    return {static_cast<double>(g_news.load()),
         static_cast<double>(fake_runtime::copies),
         static_cast<double>(fake_runtime::event_creates),
         static_cast<double>(fake_runtime::event_destroys),
@@ -73,8 +72,7 @@ counts snapshot()
 
 void add_counters(phase0::result& r, counts a, counts b, double ops)
 {
-    r.counters = {
-        {"heap_allocs_per_op", (b.heap - a.heap) / ops},
+    r.counters = {{"heap_allocs_per_op", (b.heap - a.heap) / ops},
         {"memcpy_per_op", (b.copies - a.copies) / ops},
         {"event_create_per_op", (b.ev_create - a.ev_create) / ops},
         {"event_destroy_per_op", (b.ev_destroy - a.ev_destroy) / ops},
@@ -89,14 +87,12 @@ try
 {
     bool const     quick = phase0::has_flag(argc, argv, "--quick");
     std::string    out   = phase0::arg_value(argc, argv, "--out", "copy_shim.json");
-    phase0::report rep(
-        "copy_shim_host_overhead",
+    phase0::report rep("copy_shim_host_overhead",
         "deterministic runtime shim; no GPU; host cost only",
         phase0::arg_value(argc, argv, "--repo", "."));
     rep.set_build(phase0::compiler_string(), phase0::kNdebug);
     rep.set_evidence("cuda", "shim");
-    rep.note(
-        "scope",
+    rep.note("scope",
         "retained copy + token only: plain GPU copy_async needs the real caching allocator "
         "(record_stream), measured on hardware under task 0.4");
     rep.note("quick", quick ? "yes (reduced samples; not baseline-grade)" : "no");
@@ -129,13 +125,12 @@ try
 
         phase0::result r;
         r.name   = "retained_copy_plus_poll";
-        r.params = {
-            {"elements_float", std::to_string(n)},
+        r.params = {{"elements_float", std::to_string(n)},
             {"workload", "copy_async_retained + service.poll, stream ready"}};
-        r.batch = batch;
-        g_news  = 0;
-        g_count = true;
-        auto c0 = snapshot();
+        r.batch  = batch;
+        g_news   = 0;
+        g_count  = true;
+        auto c0  = snapshot();
         r.samples_ns_per_op =
             phase0::measure(20, samples, batch, copy_and_retire);  // counters span warmup too
         auto c1 = snapshot();

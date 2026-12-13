@@ -27,7 +27,7 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
 class BazelSetupTests(unittest.TestCase):
     """Regression coverage for the shared named/dotted Bazel execution path."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         self.output = contextlib.redirect_stdout(io.StringIO())
         self.output.__enter__()
         self.addCleanup(self.output.__exit__, None, None, None)
@@ -48,7 +48,7 @@ class BazelSetupTests(unittest.TestCase):
             self.assertEqual(self.dispatch(arguments), 0)
         return [call.args[0] for call in run.call_args_list]
 
-    def test_named_target_preserves_dotted_features_and_defaults(self):
+    def test_named_target_preserves_dotted_features_and_defaults(self) -> None:
         plain = self.commands(["build.test.tbb.nomimalloc.shared"])
         named = self.commands(
             [
@@ -67,23 +67,23 @@ class BazelSetupTests(unittest.TestCase):
             self.assertIn("--define=build_shared_libs=true", second)
             self.assertFalse(any(arg.startswith("--repo_env") for arg in second))
 
-    def test_fastbuild_emits_compilation_mode(self):
+    def test_fastbuild_emits_compilation_mode(self) -> None:
         command = self.commands(["build"])[0]
         self.assertEqual(command[1:4], ["build", "-c", "fastbuild"])
         named = self.commands(["build", "--compilation-mode=fastbuild"])[0]
         self.assertEqual(named[1:4], ["build", "-c", "fastbuild"])
 
-    def test_empty_parse_does_not_default_to_build(self):
+    def test_empty_parse_does_not_default_to_build(self) -> None:
         with patch.object(subprocess, "run") as run:
             self.assertEqual(self.dispatch(["--compiler=clang"]), 1)
         run.assert_not_called()
 
-    def test_feature_token_without_action_still_builds(self):
+    def test_feature_token_without_action_still_builds(self) -> None:
         command = self.commands(["release"])[0]
         self.assertEqual(command[1], "build")
         self.assertEqual(command[2:4], ["-c", "opt"])
 
-    def test_shared_library_env_uses_the_platform_loader_path(self):
+    def test_shared_library_env_uses_the_platform_loader_path(self) -> None:
         spec = importlib.util.spec_from_file_location(
             "verify_bazel_package", SCRIPTS / "verify_bazel_package.py"
         )
@@ -107,13 +107,13 @@ class BazelSetupTests(unittest.TestCase):
             env = module.library_env(Path("C:/memory/lib"), {"PATH": "C:/Windows"})
         self.assertTrue(env["PATH"].startswith("C:/memory/lib" + os.pathsep))
 
-    def test_unknown_build_type_does_not_drop_compilation_mode(self):
+    def test_unknown_build_type_does_not_drop_compilation_mode(self) -> None:
         config = setup.MemoryBazelConfiguration(["build"])
         config.build_type = "minsizerel"
         with self.assertRaises(ValueError):
             config.build_bazel_command("build")
 
-    def test_llvm_coverage_requires_explicit_clang(self):
+    def test_llvm_coverage_requires_explicit_clang(self) -> None:
         config = setup.MemoryBazelConfiguration(["coverage"])
         self.assertIsNone(config.compiler)
         for compiler in (None, "gcc", "msvc", "clang-cl"):
@@ -132,7 +132,7 @@ class BazelSetupTests(unittest.TestCase):
             self.assertIsNone(config._build_llvm_coverage_report(0.0))
         profraw.assert_called_once()
 
-    def test_named_choices_override_dotted_choices(self):
+    def test_named_choices_override_dotted_choices(self) -> None:
         command = self.commands(
             [
                 "build.cuda.shared.nomimalloc",
@@ -150,7 +150,7 @@ class BazelSetupTests(unittest.TestCase):
         self.assertIn("--repo_env=CC=gcc", command)
         self.assertEqual(command[2:4], ["-c", "dbg"])
 
-    def test_config_does_not_clean_or_kill_processes(self):
+    def test_config_does_not_clean_or_kill_processes(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             # The helper resolve()s the root (macOS: /tmp -> /private/tmp); expect the same.
             output_root = Path(temp) / "bazel state"
@@ -165,19 +165,19 @@ class BazelSetupTests(unittest.TestCase):
         self.assertEqual(len(config), 1)
         self.assertIn("--nobuild", config[0])
 
-    def test_cxx_standard_uses_platform_compiler_syntax(self):
+    def test_cxx_standard_uses_platform_compiler_syntax(self) -> None:
         config = setup.MemoryBazelConfiguration(["build", "cxx23"])
         config.system = "Windows"
         self.assertIn("--cxxopt=/std:c++23", config.build_bazel_command("build"))
         config.system = "Linux"
         self.assertIn("--cxxopt=-std=c++23", config.build_bazel_command("build"))
 
-    def test_unknown_feature_fails_without_running_bazel(self):
+    def test_unknown_feature_fails_without_running_bazel(self) -> None:
         with patch.object(subprocess, "run") as run:
             self.assertEqual(self.dispatch(["build.typo", "--target=//..."]), 1)
         run.assert_not_called()
 
-    def test_named_coverage_builds_and_validates_report(self):
+    def test_named_coverage_builds_and_validates_report(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             report = Path(folder) / "coverage.info"
             report.write_text("SF:src/allocator.cpp\nDA:1,1\nend_of_record\n")
@@ -214,7 +214,7 @@ class BazelSetupTests(unittest.TestCase):
             ):
                 self.assertEqual(self.dispatch(["coverage", "--compiler=clang"]), 1)
 
-    def test_report_queries_share_startup_options_and_configuration(self):
+    def test_report_queries_share_startup_options_and_configuration(self) -> None:
         config = setup.MemoryBazelConfiguration(["coverage", "release", "clang"])
         config.output_root = "/tmp/isolated bazel"
         config.use_batch = True

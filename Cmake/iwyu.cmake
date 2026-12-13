@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma
-# Include-What-You-Use (IWYU) Configuration Module
+# XSigma Include-What-You-Use (IWYU) Configuration Module
 
-# This module configures include-what-you-use for analyzing include dependencies. It detects
-# unnecessary includes and suggests improvements to include structure.
+# This module configures include-what-you-use for analyzing include
+# dependencies. It detects unnecessary includes and suggests improvements to
+# include structure.
 
 # Include guard to prevent multiple inclusions
 include_guard(GLOBAL)
@@ -50,7 +50,8 @@ else()
   get_filename_component(_iwyu_bin_dir "${IWYU_EXECUTABLE}" DIRECTORY)
   get_filename_component(_iwyu_prefix "${_iwyu_bin_dir}" DIRECTORY)
   set(_iwyu_share "${_iwyu_prefix}/share/include-what-you-use")
-  # Also try the libexec layout used by Homebrew (bin is a symlink into libexec/bin)
+  # Also try the libexec layout used by Homebrew (bin is a symlink into
+  # libexec/bin)
   if(NOT EXISTS "${_iwyu_share}")
     get_filename_component(_iwyu_real_exec "${IWYU_EXECUTABLE}" REALPATH)
     get_filename_component(_iwyu_real_bin "${_iwyu_real_exec}" DIRECTORY)
@@ -58,9 +59,10 @@ else()
     set(_iwyu_share "${_iwyu_real_prefix}/share/include-what-you-use")
   endif()
 
-  # Load libcxx.imp for libc++ internal __<module>/ header redirects. stl.c.headers.imp is
-  # intentionally excluded: it marks C headers (e.g. <stdint.h>) as "public", which conflicts with
-  # our "private" mappings that redirect them to <cstdint> etc.
+  # Load libcxx.imp for libc++ internal __<module>/ header redirects.
+  # stl.c.headers.imp is intentionally excluded: it marks C headers (e.g.
+  # <stdint.h>) as "public", which conflicts with our "private" mappings that
+  # redirect them to <cstdint> etc.
   set(IWYU_BUILTIN_MAPPING_FILES "")
   foreach(_builtin_map IN ITEMS libcxx.imp)
     if(EXISTS "${_iwyu_share}/${_builtin_map}")
@@ -73,9 +75,11 @@ else()
   set(IWYU_LOG_DIR "${MEMORY_BINARY_DIR}/iwyu_logs")
   file(MAKE_DIRECTORY "${IWYU_LOG_DIR}")
 
-  # Set IWYU log file path — CACHE INTERNAL so it survives include_guard(GLOBAL) across all modules
-  # that call memory_apply_iwyu from their own scope.
-  set(IWYU_LOG_FILE "${MEMORY_BINARY_DIR}/iwyu.log" CACHE INTERNAL "IWYU log file path")
+  # Set IWYU log file path — CACHE INTERNAL so it survives include_guard(GLOBAL)
+  # across all modules that call memory_apply_iwyu from their own scope.
+  set(IWYU_LOG_FILE "${MEMORY_BINARY_DIR}/iwyu.log" CACHE INTERNAL
+                                                          "IWYU log file path"
+  )
 
   # Prepare IWYU arguments with crash-resistant settings
   set(MEMORY_IWYU_ARGS
@@ -100,8 +104,8 @@ else()
   # Add system root for macOS to help IWYU find system headers
   if(APPLE)
     execute_process(
-      COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE MACOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE
-                                                                   ERROR_QUIET
+      COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE MACOS_SDK_PATH
+      OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
     )
     if(MACOS_SDK_PATH)
       list(APPEND MEMORY_IWYU_ARGS "-isysroot" "${MACOS_SDK_PATH}")
@@ -110,7 +114,9 @@ else()
   endif()
 
   if(IWYU_MAPPING_FILE)
-    list(PREPEND MEMORY_IWYU_ARGS "-Xiwyu" "--mapping_file=${IWYU_MAPPING_FILE}")
+    list(PREPEND MEMORY_IWYU_ARGS "-Xiwyu"
+         "--mapping_file=${IWYU_MAPPING_FILE}"
+    )
   endif()
 
   # Prepend built-in mapping files so the custom file's rules take precedence
@@ -121,18 +127,25 @@ else()
   message(STATUS "IWYU analysis log: ${IWYU_LOG_FILE}")
 endif()
 
-# Function to create IWYU wrapper script for enhanced logging. Optional ARGN items are extra flags
-# appended to IWYU args (e.g. per-language -D defines).
+# Function to create IWYU wrapper script for enhanced logging. Optional ARGN
+# items are extra flags appended to IWYU args (e.g. per-language -D defines).
 function(memory_create_iwyu_wrapper target_name lang)
-  set(WRAPPER_SCRIPT "${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_${lang}.cmake")
+  set(WRAPPER_SCRIPT
+      "${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_${lang}.cmake"
+  )
 
-  # Build per-item list(APPEND) calls to safely embed all IWYU args in the generated script
+  # Build per-item list(APPEND) calls to safely embed all IWYU args in the
+  # generated script
   set(IWYU_ARGS_INIT_CODE "set(IWYU_EXTRA_ARGS)\n")
   foreach(arg IN LISTS MEMORY_IWYU_ARGS)
-    string(APPEND IWYU_ARGS_INIT_CODE "list(APPEND IWYU_EXTRA_ARGS \"${arg}\")\n")
+    string(APPEND IWYU_ARGS_INIT_CODE
+           "list(APPEND IWYU_EXTRA_ARGS \"${arg}\")\n"
+    )
   endforeach()
   foreach(arg IN LISTS ARGN)
-    string(APPEND IWYU_ARGS_INIT_CODE "list(APPEND IWYU_EXTRA_ARGS \"${arg}\")\n")
+    string(APPEND IWYU_ARGS_INIT_CODE
+           "list(APPEND IWYU_EXTRA_ARGS \"${arg}\")\n"
+    )
   endforeach()
 
   # Create wrapper script that logs IWYU output
@@ -198,7 +211,8 @@ function(memory_apply_iwyu target_name)
 
   # Skip third-party targets
   get_target_property(target_source_dir ${target_name} SOURCE_DIR)
-  if(target_source_dir MATCHES ".*/ThirdParty/.*" OR target_source_dir MATCHES ".*/third_party/.*"
+  if(target_source_dir MATCHES ".*/ThirdParty/.*" OR target_source_dir MATCHES
+                                                     ".*/third_party/.*"
      OR target_source_dir MATCHES ".*/3rdparty/.*"
   )
     message(STATUS "Skipping IWYU for third-party target: ${target_name}")
@@ -214,22 +228,30 @@ function(memory_apply_iwyu target_name)
     file(APPEND "${IWYU_LOG_FILE}" "\n")
   endif()
 
-  # Generate per-target, per-language wrapper scripts that capture IWYU output to iwyu.log
+  # Generate per-target, per-language wrapper scripts that capture IWYU output
+  # to iwyu.log
   memory_create_iwyu_wrapper(
     ${target_name} CXX "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
     "-D_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING"
   )
-  memory_create_iwyu_wrapper(${target_name} C "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH")
-
-  # Apply IWYU via the logging wrapper (cmake -P; IWYU suggestions go to iwyu.log via stderr)
-  # Stop CMake option parsing before forwarding compiler -D/-U arguments.
-  set_target_properties(
-    ${target_name}
-    PROPERTIES CXX_INCLUDE_WHAT_YOU_USE
-               "${CMAKE_COMMAND};-P;${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_CXX.cmake;--"
-               C_INCLUDE_WHAT_YOU_USE
-               "${CMAKE_COMMAND};-P;${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_C.cmake;--"
+  memory_create_iwyu_wrapper(
+    ${target_name} C "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"
   )
 
-  message(STATUS "Applied IWYU to target: ${target_name} (logging to ${IWYU_LOG_FILE})")
+  # Apply IWYU via the logging wrapper (cmake -P; IWYU suggestions go to
+  # iwyu.log via stderr) Stop CMake option parsing before forwarding compiler
+  # -D/-U arguments.
+  set_target_properties(
+    ${target_name}
+    PROPERTIES
+      CXX_INCLUDE_WHAT_YOU_USE
+      "${CMAKE_COMMAND};-P;${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_CXX.cmake;--"
+      C_INCLUDE_WHAT_YOU_USE
+      "${CMAKE_COMMAND};-P;${MEMORY_BINARY_DIR}/iwyu_wrapper_${target_name}_C.cmake;--"
+  )
+
+  message(
+    STATUS
+      "Applied IWYU to target: ${target_name} (logging to ${IWYU_LOG_FILE})"
+  )
 endfunction()

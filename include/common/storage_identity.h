@@ -99,8 +99,7 @@ struct storage_identity
 // Hash specialization for allocation_id
 namespace std
 {
-template <>
-struct hash<memory::allocation_id>
+template <> struct hash<memory::allocation_id>
 {
     size_t operator()(memory::allocation_id id) const noexcept
     {

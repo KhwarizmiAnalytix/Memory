@@ -17,15 +17,12 @@ namespace memory
 {
 /// Move-only, uninitialized host storage for trivially copyable transfer data.
 /// Destruction defers recycling until all registered streams complete.
-template <typename T>
-class pinned_buffer
+template <typename T> class pinned_buffer
 {
-    static_assert(
-        std::is_trivially_copyable_v<T> && std::is_trivially_destructible_v<T>,
+    static_assert(std::is_trivially_copyable_v<T> && std::is_trivially_destructible_v<T>,
         "pinned_buffer requires trivially copyable transfer data");
     static_assert(!std::is_const_v<T> && !std::is_volatile_v<T>);
-    static_assert(
-        alignof(T) <= cpu::pinned_memory_allocator::alignment,
+    static_assert(alignof(T) <= cpu::pinned_memory_allocator::alignment,
         "pinned_buffer supports alignment up to 64 bytes");
 
 public:

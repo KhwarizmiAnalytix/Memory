@@ -50,8 +50,8 @@ public:
             m_.lock();
             s.wait_ns +=
                 static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                               std::chrono::steady_clock::now() - t0)
-                                               .count());
+                    std::chrono::steady_clock::now() - t0)
+                        .count());
         }
         if (depth_++ == 0)
         {

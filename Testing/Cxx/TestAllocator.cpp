@@ -87,8 +87,7 @@ MEMORYTEST(Allocator, AllocateOverflowingElementCountThrowsOverflowError)
 {
     using alloc_t = allocator<double>;
     // count * sizeof(double) overflows size_t (sizeof(double) == 8).
-    EXPECT_THROW(
-        alloc_t::allocate(std::numeric_limits<size_t>::max() / 2, device_enum::CPU),
+    EXPECT_THROW(alloc_t::allocate(std::numeric_limits<size_t>::max() / 2, device_enum::CPU),
         std::overflow_error);
     END_TEST();
 }
@@ -167,8 +166,7 @@ MEMORYTEST(Allocator, CopyZeroCountIsNoOpAndNullEndpointsAreRejected)
     using alloc_t = allocator<int>;
     std::vector<int> dst(4, -1);
 
-    EXPECT_THROW(
-        alloc_t::copy(nullptr, 4, dst.data(), device_enum::CPU, device_enum::CPU),
+    EXPECT_THROW(alloc_t::copy(nullptr, 4, dst.data(), device_enum::CPU, device_enum::CPU),
         std::invalid_argument);
     int src = 0;
     EXPECT_THROW(

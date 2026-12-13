@@ -38,7 +38,7 @@ class ConfigurationTests(unittest.TestCase):
             check=False,
         )
 
-    def compiler_script(self, compiler, version, standard):
+    def compiler_script(self, compiler, version, standard) -> str:
         """Stub platform discovery while exercising the real version checks."""
         return f"""
 cmake_minimum_required(VERSION 3.24)
@@ -57,7 +57,7 @@ set({PREFIX}_HAVE_PTHREAD_H TRUE)
 include("{CHECKS.as_posix()}")
 """
 
-    def test_compiler_floors(self):
+    def test_compiler_floors(self) -> None:
         """Accept each floor and reject older compilers for every standard."""
         with tempfile.TemporaryDirectory(prefix="cmake-compiler-") as directory:
             for standard in STANDARDS:
@@ -77,7 +77,7 @@ include("{CHECKS.as_posix()}")
                         self.assertNotEqual(result.returncode, 0)
                         self.assertIn(f"required for C++{standard}", result.stderr)
 
-    def test_repeated_include_checks_new_standard(self):
+    def test_repeated_include_checks_new_standard(self) -> None:
         """A previous successful include must not bypass a higher requirement."""
         with tempfile.TemporaryDirectory(prefix="cmake-recheck-") as directory:
             content = self.compiler_script("GNU", "10.0", 20)
@@ -89,7 +89,7 @@ include("{CHECKS.as_posix()}")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("required for C++23", result.stderr)
 
-    def test_embedded_options_and_helpers(self):
+    def test_embedded_options_and_helpers(self) -> None:
         """Embedding preserves host options, probes, and helper functions."""
         with tempfile.TemporaryDirectory(prefix="cmake-host-") as directory:
             source = Path(directory)
@@ -151,7 +151,7 @@ endif()
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_bundled_logging_preserves_host_options(self):
+    def test_bundled_logging_preserves_host_options(self) -> None:
         """Restore global options even when bundled Logging forces cache entries."""
         with tempfile.TemporaryDirectory(prefix="cmake-logging-") as directory:
             source = Path(directory)

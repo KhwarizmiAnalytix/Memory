@@ -847,8 +847,7 @@ MEMORYTEST_F(CudaCachingAllocator, process_wide_api_matches_pytorch)
 MEMORYTEST_F(CudaCachingAllocator, set_memory_fraction_rejects_nan)
 {
     using alloc_t = allocator<float>;
-    EXPECT_THROW(
-        alloc_t::set_memory_fraction(std::numeric_limits<double>::quiet_NaN(), 0),
+    EXPECT_THROW(alloc_t::set_memory_fraction(std::numeric_limits<double>::quiet_NaN(), 0),
         std::invalid_argument);
     // Leave the allocator in a known-good state for subsequent tests.
     alloc_t::set_memory_fraction(1.0, 0);

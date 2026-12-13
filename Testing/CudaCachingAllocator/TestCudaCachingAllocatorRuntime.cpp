@@ -214,8 +214,7 @@ TEST_F(CudaCachingAllocatorRuntime, BareStorageHandleFreesViaDeleter)
 
     {
         // Build a handle that owns this block.
-        storage_handle h(
-            raw,
+        storage_handle h(raw,
             8192,
             static_cast<memory::deleter_fn>(gpu_free_fn),
             static_cast<void*>(&allocator),
@@ -405,8 +404,7 @@ TEST_F(CudaCachingAllocatorRuntime, ForeignPointerDeallocateAndRecordStreamThrow
         memory::cleanup_diagnostic::failure_count(memory::cleanup_source::gpu_cache);
     EXPECT_NO_THROW(allocator.deallocate_with_stream_lookup(&foreign, 16));
     EXPECT_EQ(before + 1, memory::cleanup_diagnostic::failure_count());
-    EXPECT_EQ(
-        before_cache + 1,
+    EXPECT_EQ(before_cache + 1,
         memory::cleanup_diagnostic::failure_count(memory::cleanup_source::gpu_cache));
 }
 
@@ -519,8 +517,7 @@ TEST_F(CudaCachingAllocatorRuntime, CachedBytesTrackFreePoolsWithoutLocking)
     cuda_caching_allocator allocator(0);
     EXPECT_EQ(0u, allocator.bytes_cached_now());
     void* p = allocator.allocate(4096);
-    EXPECT_EQ(
-        allocator.bytes_reserved_now() - allocator.bytes_allocated_now(),
+    EXPECT_EQ(allocator.bytes_reserved_now() - allocator.bytes_allocated_now(),
         allocator.bytes_cached_now())
         << "the rest of the segment is cached after a split";
     allocator.deallocate(p, 4096);
@@ -971,9 +968,8 @@ TEST_F(CudaCachingAllocatorRuntime, TraceKeepsOneAllocationIdUntilTheBlockIsReus
                 EXPECT_EQ(3000u, e.requested_size);
             }
         }
-        else if (
-            e.action == gpu_memory_trace_action::free_requested ||
-            e.action == gpu_memory_trace_action::free_completed)
+        else if (e.action == gpu_memory_trace_action::free_requested ||
+                 e.action == gpu_memory_trace_action::free_completed)
         {
             frees[e.address].push_back(e.alloc_id);
         }
@@ -1177,8 +1173,7 @@ TEST_F(CudaCachingAllocatorRuntime, BackingEquationSurvivesRandomFaultInjectionR
                 rt::fail_event_create_at_call = 0;
 
                 auto const s = allocator.stats();
-                ASSERT_EQ(
-                    s.bytes_reserved,
+                ASSERT_EQ(s.bytes_reserved,
                     s.bytes_allocated + s.bytes_pending + s.bytes_cached + s.bytes_quarantined)
                     << "step " << step;
                 ASSERT_EQ(0u, s.bytes_unaccounted) << "step " << step;

@@ -202,30 +202,28 @@ void validate_route(device from, device to)
         if (status != cudaSuccess)
         {
             (void)cudaGetLastError();
-            throw std::invalid_argument(
-                "peer copy rejected: peer access between devices " + std::to_string(from.index) +
-                " and " + std::to_string(to.index) + " could not be queried (" +
-                std::string(cudaGetErrorString(status)) + ")");
+            throw std::invalid_argument("peer copy rejected: peer access between devices " +
+                                        std::to_string(from.index) + " and " +
+                                        std::to_string(to.index) + " could not be queried (" +
+                                        std::string(cudaGetErrorString(status)) + ")");
         }
         if (can == 0)
         {
-            throw std::invalid_argument(
-                "peer copy rejected: device " + std::to_string(to.index) +
-                " cannot access device " + std::to_string(from.index) +
-                "; copy through host memory instead");
+            throw std::invalid_argument("peer copy rejected: device " + std::to_string(to.index) +
+                                        " cannot access device " + std::to_string(from.index) +
+                                        "; copy through host memory instead");
         }
     }
 }
 
-void route_copy_bytes(
-    void const*     from,
-    void*           to,
-    std::size_t     nbytes,
-    device          from_dev,
-    device          to_dev,
-    stream_handle_t stream,
-    bool            track_gpu_streams,
-    bool*           submitted)
+void route_copy_bytes(void const* from,
+    void*                         to,
+    std::size_t                   nbytes,
+    device                        from_dev,
+    device                        to_dev,
+    stream_handle_t               stream,
+    bool                          track_gpu_streams,
+    bool*                         submitted)
 {
     device_enum const from_type  = from_dev.type;
     device_enum const to_type    = to_dev.type;
@@ -533,15 +531,14 @@ char const* driver_error_string(int code) noexcept
 
 #else  // no CUDA/HIP backend
 
-void route_copy_bytes(
-    void const*     from,
-    void*           to,
-    std::size_t     nbytes,
-    device          from_dev,
-    device          to_dev,
-    stream_handle_t stream,
-    bool            track_gpu_streams,
-    bool*           submitted)
+void route_copy_bytes(void const* from,
+    void*                         to,
+    std::size_t                   nbytes,
+    device                        from_dev,
+    device                        to_dev,
+    stream_handle_t               stream,
+    bool                          track_gpu_streams,
+    bool*                         submitted)
 {
     (void)stream;
     (void)track_gpu_streams;

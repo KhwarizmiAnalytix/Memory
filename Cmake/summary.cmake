@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
-# Standalone configuration summary, kept separate from target and dependency wiring.
+# Standalone configuration summary, kept separate from target and dependency
+# wiring.
 function(memory_print_configuration_summary)
   if(NOT MEMORY_STANDALONE)
     return()
@@ -61,7 +62,8 @@ function(memory_print_configuration_summary)
   message("  Shared linker flags : ${CMAKE_SHARED_LINKER_FLAGS}")
   message("  Static linker flags : ${CMAKE_STATIC_LINKER_FLAGS}")
   message("  Module linker flags : ${CMAKE_MODULE_LINKER_FLAGS}")
-  # Include configuration-specific flags for both single- and multi-config generators.
+  # Include configuration-specific flags for both single- and multi-config
+  # generators.
   set(_summary_configs ${CMAKE_CONFIGURATION_TYPES} ${CMAKE_BUILD_TYPE})
   list(REMOVE_DUPLICATES _summary_configs)
   foreach(_summary_config IN LISTS _summary_configs)
@@ -82,12 +84,14 @@ function(memory_print_configuration_summary)
       endif()
     endforeach()
   endforeach()
-  get_directory_property(_summary_compile_defs DIRECTORY ${MEMORY_SOURCE_DIR} COMPILE_DEFINITIONS)
+  get_directory_property(
+    _summary_compile_defs DIRECTORY ${MEMORY_SOURCE_DIR} COMPILE_DEFINITIONS
+  )
   message("  Compile defs        : ${_summary_compile_defs}")
   message("")
 
-  # Optional overrides and tool paths. Keep unset platform/backend-specific settings
-  # out of the summary.
+  # Optional overrides and tool paths. Keep unset platform/backend-specific
+  # settings out of the summary.
   message("Additional CMake settings (when defined):")
   foreach(
     _summary_var IN

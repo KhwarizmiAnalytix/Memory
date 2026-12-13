@@ -55,8 +55,7 @@ unified_cache_stats& unified_cache_stats::operator=(const unified_cache_stats& o
             other.peak_bytes_cached.load(std::memory_order_relaxed), std::memory_order_relaxed);
         cache_blocks.store(
             other.cache_blocks.load(std::memory_order_relaxed), std::memory_order_relaxed);
-        successful_allocations.store(
-            other.successful_allocations.load(std::memory_order_relaxed),
+        successful_allocations.store(other.successful_allocations.load(std::memory_order_relaxed),
             std::memory_order_relaxed);
         successful_frees.store(
             other.successful_frees.load(std::memory_order_relaxed), std::memory_order_relaxed);

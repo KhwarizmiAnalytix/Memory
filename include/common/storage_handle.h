@@ -47,8 +47,7 @@ class MEMORY_VISIBILITY storage_handle
 public:
     storage_handle() noexcept = default;
 
-    storage_handle(
-        void*              ptr,
+    storage_handle(void*   ptr,
         std::size_t        nbytes,
         deleter_fn         del,
         void*              ctx,
@@ -158,8 +157,8 @@ static_assert(sizeof(storage_handle) == 48, "storage_handle must be exactly 48 b
 // GPU: calls caching_allocator_for_device() exactly once; wires gpu_free_fn as
 // the deleter (looks up the allocation stream from the cache block and frees —
 // plan §2.10, R1). 0 registry lookups at free; the handle is self-freeing.
-MEMORY_API storage_handle
-allocate_bytes(std::size_t nbytes, std::size_t alignment, execution_context ctx);
+MEMORY_API storage_handle allocate_bytes(
+    std::size_t nbytes, std::size_t alignment, execution_context ctx);
 
 // Wrap foreign memory in a storage_handle with a mandatory explicit deleter.
 // Throws std::invalid_argument if ptr, nbytes, or del is null/zero.

@@ -143,8 +143,7 @@ struct metal_caching_allocator::Impl
     Impl(int device, size_t max_cached_bytes) : device_(device), max_cached_bytes_(max_cached_bytes)
     {
         LOGGING_CHECK(device == 0, "Metal caching allocator only supports device index 0");
-        LOGGING_CHECK(
-            system_metal_device() != nil,
+        LOGGING_CHECK(system_metal_device() != nil,
             "Metal caching allocator requires a Metal-capable device");
     }
 
@@ -181,8 +180,7 @@ struct metal_caching_allocator::Impl
 
             // First, try to serve from an existing heap — zero new reservation,
             // no budget check required.
-            block = alloc_segment_locked(
-                pool,
+            block = alloc_segment_locked(pool,
                 pool_stream,
                 alloc_size,
                 false,
@@ -203,8 +201,7 @@ struct metal_caching_allocator::Impl
                 {
                     fail_oom_locked(size);
                 }
-                block = alloc_segment_locked(
-                    pool,
+                block = alloc_segment_locked(pool,
                     pool_stream,
                     alloc_size,
                     false,
@@ -212,8 +209,7 @@ struct metal_caching_allocator::Impl
                 if (block == nullptr)
                 {
                     release_cached_blocks_locked();
-                    block = alloc_segment_locked(
-                        pool,
+                    block = alloc_segment_locked(pool,
                         pool_stream,
                         alloc_size,
                         true,
@@ -241,8 +237,7 @@ struct metal_caching_allocator::Impl
         std::scoped_lock const lock(mutex_);
 
         auto it = allocated_blocks_.find(ptr);
-        LOGGING_CHECK(
-            it != allocated_blocks_.end(),
+        LOGGING_CHECK(it != allocated_blocks_.end(),
             "metal_caching_allocator does not own the provided pointer");
 
         cache_block* block = it->second;
@@ -252,8 +247,7 @@ struct metal_caching_allocator::Impl
         block->allocated = false;
         stats_.successful_frees++;
         stats_.bytes_allocated -= block->size;
-        record_trace_locked(
-            gpu_memory_trace_action::free_requested,
+        record_trace_locked(gpu_memory_trace_action::free_requested,
             ptr,
             block->size,
             block->requested_size,
@@ -429,15 +423,13 @@ struct metal_caching_allocator::Impl
                allowed_memory_maximum_;
     }
 
-    void record_trace_locked(
-        gpu_memory_trace_action action,
-        void*                   address,
-        size_t                  size,
-        size_t                  requested_size = 0,
-        uint64_t                alloc_id       = 0)
+    void record_trace_locked(gpu_memory_trace_action action,
+        void*                                        address,
+        size_t                                       size,
+        size_t                                       requested_size = 0,
+        uint64_t                                     alloc_id       = 0)
     {
-        history_.record(
-            action,
+        history_.record(action,
             address,
             size,
             requested_size,
@@ -450,8 +442,7 @@ struct metal_caching_allocator::Impl
 #if MEMORY_HAS_PROFILER
     void report_event_locked(void* ptr, int64_t nbytes)
     {
-        report_caching_allocator_event(
-            ptr,
+        report_caching_allocator_event(ptr,
             nbytes,
             stats_.bytes_allocated.load(std::memory_order_relaxed),
             stats_.bytes_reserved.load(std::memory_order_relaxed),
@@ -472,8 +463,7 @@ struct metal_caching_allocator::Impl
         last_oom_.timestamp_ns    = trace_timestamp_ns();
         record_trace_locked(gpu_memory_trace_action::oom, nullptr, requested);
 #if MEMORY_HAS_PROFILER
-        report_caching_allocator_oom(
-            static_cast<int64_t>(requested),
+        report_caching_allocator_oom(static_cast<int64_t>(requested),
             stats_.bytes_allocated.load(std::memory_order_relaxed),
             stats_.bytes_reserved.load(std::memory_order_relaxed),
             device_,
@@ -528,8 +518,7 @@ struct metal_caching_allocator::Impl
             {
                 base = block->ptr;
             }
-            add_snapshot_block(
-                segments,
+            add_snapshot_block(segments,
                 base,
                 seg_size,
                 block->pool != nullptr && block->pool->is_small,
@@ -714,12 +703,11 @@ private:
         return buffer;
     }
 
-    cache_block* alloc_segment_locked(
-        block_pool& pool,
-        void*       stream,
-        size_t      alloc_size,
-        bool        is_retry,
-        bool        only_existing = false)
+    cache_block* alloc_segment_locked(block_pool& pool,
+        void*                                     stream,
+        size_t                                    alloc_size,
+        bool                                      is_retry,
+        bool                                      only_existing = false)
     {
         if (is_retry)
         {
@@ -821,8 +809,7 @@ private:
         block->pool->blocks.insert(block);
         bytes_cached_ += freed_size;
         peak_bytes_cached_ = std::max(peak_bytes_cached_, bytes_cached_);
-        record_trace_locked(
-            gpu_memory_trace_action::free_completed,
+        record_trace_locked(gpu_memory_trace_action::free_completed,
             freed_ptr,
             freed_size,
             freed_requested,
@@ -1010,8 +997,8 @@ metal_caching_allocator::~metal_caching_allocator() = default;
 
 metal_caching_allocator::metal_caching_allocator(metal_caching_allocator&&) noexcept = default;
 
-metal_caching_allocator& metal_caching_allocator::operator=(metal_caching_allocator&&) noexcept =
-    default;
+metal_caching_allocator& metal_caching_allocator::operator=(
+    metal_caching_allocator&&) noexcept = default;
 
 void* metal_caching_allocator::allocate(size_t size, stream_type stream)
 {
@@ -1157,9 +1144,9 @@ metal_caching_allocator& metal_caching_allocator_for_device(int device_index)
 {
     if (device_index < 0 || device_index >= kMaxDevices)
     {
-        throw std::out_of_range(
-            "metal_caching_allocator_for_device: device_index " + std::to_string(device_index) +
-            " out of range [0, " + std::to_string(kMaxDevices) + ")");
+        throw std::out_of_range("metal_caching_allocator_for_device: device_index " +
+                                std::to_string(device_index) + " out of range [0, " +
+                                std::to_string(kMaxDevices) + ")");
     }
     // Fast path: no lock on the warm path (0 registry locks, plan §6.1).
     metal_caching_allocator* p = s_device_cache[device_index].load(std::memory_order_acquire);
@@ -1168,8 +1155,7 @@ metal_caching_allocator& metal_caching_allocator_for_device(int device_index)
         return *p;
     }
     // Slow path (first call for this device): initialize exactly once.
-    std::call_once(
-        s_device_once[device_index],
+    std::call_once(s_device_once[device_index],
         [device_index]()
         {
             // Intentional leak: allocators outlive all static-storage destructors.

@@ -25,8 +25,7 @@ namespace memory
 //  - emplace gives the strong guarantee: a failed growth leaves the map unchanged.
 //  - Not thread-safe; the caller serializes (the allocator mutex).
 //  - Iterators are invalidated by any emplace or erase.
-template <typename V>
-class flat_ptr_map
+template <typename V> class flat_ptr_map
 {
 public:
     struct entry
@@ -35,8 +34,7 @@ public:
         V     second{};
     };
 
-    template <bool Const>
-    class basic_iterator
+    template <bool Const> class basic_iterator
     {
     public:
         using value_type      = entry;

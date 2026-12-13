@@ -256,9 +256,8 @@ struct pinned_memory_allocator::Impl
     // Release reusable blocks, largest first, while the cache exceeds @p limit or
     // the reserved backing exceeds @p reserved_target. Only cached blocks are
     // touched: live, pending and quarantined ones are never freed here.
-    void trim(
-        std::size_t limit,
-        std::size_t reserved_target = std::numeric_limits<std::size_t>::max()) noexcept
+    void trim(std::size_t limit,
+        std::size_t       reserved_target = std::numeric_limits<std::size_t>::max()) noexcept
     {
         auto const over = [&]
         { return stats_.bytes_cached > limit || stats_.bytes_reserved > reserved_target; };
@@ -321,7 +320,7 @@ struct pinned_memory_allocator::Impl
             {
                 return backing_limit_ != 0 &&
                        (needed_extra > backing_limit_ ||
-                        stats_.bytes_reserved > backing_limit_ - needed_extra);
+                           stats_.bytes_reserved > backing_limit_ - needed_extra);
             };
             if (exceeds_budget())
             {
@@ -347,8 +346,7 @@ struct pinned_memory_allocator::Impl
             {
                 ++stats_.num_ooms;
 #if MEMORY_HAS_PROFILER
-                gpu::report_caching_allocator_oom(
-                    static_cast<std::int64_t>(bytes),
+                gpu::report_caching_allocator_oom(static_cast<std::int64_t>(bytes),
                     stats_.bytes_allocated,
                     stats_.bytes_reserved,
                     device_,
@@ -450,8 +448,7 @@ struct pinned_memory_allocator::Impl
         use_stream(live_block(ptr), static_cast<cudaStream_t>(stream));
     }
 
-    void copy(
-        void*       destination,
+    void copy(void* destination,
         const void* source,
         std::size_t bytes,
         stream_type stream,
@@ -468,17 +465,14 @@ struct pinned_memory_allocator::Impl
         std::scoped_lock  lock(mutex_);
         gpu::device_guard guard(device_);
         auto&             b = live_block(to_device ? source : destination, bytes);
-        use_stream(
-            b,
+        use_stream(b,
             static_cast<cudaStream_t>(
                 stream));  // No untracked transfer if metadata allocation fails.
-        gpu::throw_on_cuda_error(
-            cudaMemcpyAsync(
-                destination,
-                source,
-                bytes,
-                to_device ? cudaMemcpyHostToDevice : cudaMemcpyDeviceToHost,
-                static_cast<cudaStream_t>(stream)),
+        gpu::throw_on_cuda_error(cudaMemcpyAsync(destination,
+                                     source,
+                                     bytes,
+                                     to_device ? cudaMemcpyHostToDevice : cudaMemcpyDeviceToHost,
+                                     static_cast<cudaStream_t>(stream)),
             "Pinned cudaMemcpyAsync");
     }
 

@@ -97,14 +97,12 @@ void NUMAMove(const void* ptr, size_t size, int numa_node_id)
     // Avoid extra dynamic allocation and NUMA api calls
     LOGGING_CHECK_DEBUG(static_cast<unsigned>(numa_node_id) < sizeof(unsigned long) * 8, "");
     unsigned long mask = 1UL << numa_node_id;
-    LOGGING_CHECK(
-        mbind(
-            reinterpret_cast<void*>(page_start_ptr),
-            size + offset,
-            MPOL_BIND,
-            &mask,
-            sizeof(mask) * 8,
-            MPOL_MF_MOVE | MPOL_MF_STRICT) == 0,
+    LOGGING_CHECK(mbind(reinterpret_cast<void*>(page_start_ptr),
+                      size + offset,
+                      MPOL_BIND,
+                      &mask,
+                      sizeof(mask) * 8,
+                      MPOL_MF_MOVE | MPOL_MF_STRICT) == 0,
         "Could not move memory to a NUMA node");
 #else
     (void)ptr;           // Suppress unused parameter warning

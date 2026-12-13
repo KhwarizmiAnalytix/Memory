@@ -71,46 +71,41 @@ struct backend
 std::vector<backend> make_backends()
 {
     std::vector<backend> b;
-    b.push_back(
-        {"platform_aligned",
-         [](std::size_t n)
-         {
+    b.push_back({"platform_aligned",
+        [](std::size_t n)
+        {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__MINGW64__)
-             return _aligned_malloc(n, kAlign);
+            return _aligned_malloc(n, kAlign);
 #else
-             void* p = nullptr;
-             return posix_memalign(&p, kAlign, n) == 0 ? p : nullptr;
+            void* p = nullptr;
+            return posix_memalign(&p, kAlign, n) == 0 ? p : nullptr;
 #endif
-         },
-         [](void* p, std::size_t)
-         {
+        },
+        [](void* p, std::size_t)
+        {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__MINGW64__)
-             _aligned_free(p);
+            _aligned_free(p);
 #else
-             std::free(p);
+            std::free(p);
 #endif
-         }});
+        }});
 #if MEMORY_HAS_MIMALLOC
     // The exact calls cpu::memory_allocator::allocate/free make, without the facade around them.
-    b.push_back(
-        {"mimalloc_aligned_alloc_raw",
-         [](std::size_t n) { return mi_aligned_alloc(kAlign, n); },
-         [](void* p, std::size_t) { mi_free(p); }});
-    b.push_back(
-        {"mimalloc_raw",
-         [](std::size_t n) { return memory_allocator::allocate_mi(n, kAlign); },
-         [](void* p, std::size_t n) { memory_allocator::free_mi(p, n); }});
+    b.push_back({"mimalloc_aligned_alloc_raw",
+        [](std::size_t n) { return mi_aligned_alloc(kAlign, n); },
+        [](void* p, std::size_t) { mi_free(p); }});
+    b.push_back({"mimalloc_raw",
+        [](std::size_t n) { return memory_allocator::allocate_mi(n, kAlign); },
+        [](void* p, std::size_t n) { memory_allocator::free_mi(p, n); }});
 #endif
 #if MEMORY_HAS_TBB
-    b.push_back(
-        {"tbb_raw",
-         [](std::size_t n) { return memory_allocator::allocate_tbb(n, kAlign); },
-         [](void* p, std::size_t n) { memory_allocator::free_tbb(p, n); }});
+    b.push_back({"tbb_raw",
+        [](std::size_t n) { return memory_allocator::allocate_tbb(n, kAlign); },
+        [](void* p, std::size_t n) { memory_allocator::free_tbb(p, n); }});
 #endif
-    b.push_back(
-        {"memory_allocator_facade",
-         [](std::size_t n) { return memory_allocator::allocate(n, kAlign); },
-         [](void* p, std::size_t) { memory_allocator::free(p); }});
+    b.push_back({"memory_allocator_facade",
+        [](std::size_t n) { return memory_allocator::allocate(n, kAlign); },
+        [](void* p, std::size_t) { memory_allocator::free(p); }});
     return b;
 }
 
@@ -157,21 +152,19 @@ plan_t plan_for(std::size_t size, bool quick)
 }
 
 // N threads each time their own alloc/free pairs; samples are pooled.
-phase0::result run_pairs(
-    backend const& be,
-    std::size_t    size,
-    unsigned       threads,
-    bool           quick,
-    double         res_ns,
-    bool           as_data_ptr)
+phase0::result run_pairs(backend const& be,
+    std::size_t                         size,
+    unsigned                            threads,
+    bool                                quick,
+    double                              res_ns,
+    bool                                as_data_ptr)
 {
     phase0::result r;
-    r.name   = as_data_ptr ? "data_ptr_facade" : be.name;
-    r.params = {
-        {"size_bytes", std::to_string(size)},
-        {"threads", std::to_string(threads)},
-        {"workload", "alloc+touch+free pair"},
-        {"alignment", std::to_string(kAlign)}};
+    r.name        = as_data_ptr ? "data_ptr_facade" : be.name;
+    r.params      = {{"size_bytes", std::to_string(size)},
+             {"threads", std::to_string(threads)},
+             {"workload", "alloc+touch+free pair"},
+             {"alignment", std::to_string(kAlign)}};
     auto const pl = plan_for(size, quick);
 
     auto op_for = [&](void) -> std::function<void()>
@@ -234,12 +227,11 @@ phase0::result run_pairs(
 phase0::result run_cross_thread(backend const& be, std::size_t size, unsigned pairs, bool quick)
 {
     phase0::result r;
-    r.name   = be.name;
-    r.params = {
-        {"size_bytes", std::to_string(size)},
-        {"threads", std::to_string(pairs * 2)},
-        {"workload", "cross-thread free (producer allocs, consumer frees)"},
-        {"alignment", std::to_string(kAlign)}};
+    r.name             = be.name;
+    r.params           = {{"size_bytes", std::to_string(size)},
+                  {"threads", std::to_string(pairs * 2)},
+                  {"workload", "cross-thread free (producer allocs, consumer frees)"},
+                  {"alignment", std::to_string(kAlign)}};
     auto const   pl    = plan_for(size, quick);
     size_t const count = pl.samples * 16;  // pointers per producer
     size_t const batch = 16;
@@ -305,22 +297,19 @@ void add_heap_probe(phase0::report& rep)
         }
         g_count_new = false;
         phase0::result r;
-        r.name   = std::move(name);
-        r.params = {
-            {"workload", "heap allocations per alloc/free pair (probe, not timed)"},
-            {"size_bytes", "256"}};
+        r.name     = std::move(name);
+        r.params   = {{"workload", "heap allocations per alloc/free pair (probe, not timed)"},
+              {"size_bytes", "256"}};
         r.counters = {{"heap_allocs_per_op", static_cast<double>(g_new_calls.load()) / kOps}};
         rep.add(std::move(r));
     };
-    probe(
-        "probe_memory_allocator_facade",
+    probe("probe_memory_allocator_facade",
         []
         {
             void* p = memory_allocator::allocate(256, kAlign);
             memory_allocator::free(p);
         });
-    probe(
-        "probe_data_ptr_facade",
+    probe("probe_data_ptr_facade",
         []
         {
             memory::data_ptr<std::uint8_t> d(256, memory::device_enum::CPU, 0);
@@ -335,8 +324,7 @@ try
     bool const  quick = phase0::has_flag(argc, argv, "--quick");
     std::string out   = phase0::arg_value(argc, argv, "--out", "cpu_baseline.json");
 
-    phase0::report rep(
-        "cpu_baseline",
+    phase0::report rep("cpu_baseline",
         "real execution (CPU), no GPU involved",
         phase0::arg_value(argc, argv, "--repo", "."));
     rep.set_build(phase0::compiler_string(), phase0::kNdebug);
@@ -345,27 +333,25 @@ try
     rep.note("tbb", MEMORY_HAS_TBB ? "built" : "not built: tbb_raw cases absent (held)");
     rep.note("numa", "off in this build; H6 syscall cost not measured");
     rep.note("quick", quick ? "yes (reduced samples; not baseline-grade)" : "no");
-    rep.note(
-        "memory_cap",
+    rep.note("memory_cap",
         "total live bytes per case capped at 1 GiB; larger thread/size combos are skipped");
 
-    auto const                     backends = make_backends();
-    double const                   res      = [] { return phase0::timer_resolution_ns(); }();
-    std::vector<std::size_t> const sizes    = {
-        16,
-        64,
-        256,
-        1u << 10,
-        4u << 10,
-        16u << 10,
-        64u << 10,
-        256u << 10,
-        1u << 20,
-        4u << 20,
-        16u << 20,
-        64u << 20};
-    std::vector<unsigned> const thread_counts = {1, 2, 8, 32};
-    constexpr std::size_t       kCap          = 1ull << 30;
+    auto const                     backends      = make_backends();
+    double const                   res           = [] { return phase0::timer_resolution_ns(); }();
+    std::vector<std::size_t> const sizes         = {16,
+                64,
+                256,
+                1u << 10,
+                4u << 10,
+                16u << 10,
+                64u << 10,
+                256u << 10,
+                1u << 20,
+                4u << 20,
+                16u << 20,
+                64u << 20};
+    std::vector<unsigned> const    thread_counts = {1, 2, 8, 32};
+    constexpr std::size_t          kCap          = 1ull << 30;
 
     for (auto size : sizes)
     {

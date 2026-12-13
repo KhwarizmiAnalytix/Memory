@@ -20,7 +20,9 @@ set(MEMORYCHECK_COMMAND_OPTIONS
 set(MEMORYCHECK_SUPPRESSIONS_FILE
     "${CMAKE_CURRENT_LIST_DIR}/../Scripts/suppressions/valgrind_suppression.txt"
 )
-set(MEMORY_VALGRIND_TIMEOUT_MULTIPLIER 20 CACHE STRING "Valgrind test timeout multiplier")
+set(MEMORY_VALGRIND_TIMEOUT_MULTIPLIER 20
+    CACHE STRING "Valgrind test timeout multiplier"
+)
 set(DART_TESTING_TIMEOUT 1800 CACHE STRING "CTest dashboard timeout")
 
 function(memory_apply_valgrind_timeouts)
@@ -42,7 +44,9 @@ function(memory_apply_valgrind_timeouts)
     else()
       set(_timeout ${DART_TESTING_TIMEOUT})
     endif()
-    set_property(TEST "${_test}" DIRECTORY "${_dir}" PROPERTY TIMEOUT ${_timeout})
+    set_property(
+      TEST "${_test}" DIRECTORY "${_dir}" PROPERTY TIMEOUT ${_timeout}
+    )
   endforeach()
   get_property(_children DIRECTORY "${_dir}" PROPERTY SUBDIRECTORIES)
   foreach(_child IN LISTS _children)

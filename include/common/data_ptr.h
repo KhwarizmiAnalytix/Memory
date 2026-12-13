@@ -29,8 +29,7 @@ namespace memory
 
 // Forward declaration so retained_ptr<T> can be befriended (definition is in
 // retained_ptr.h, included transitively through allocator.h above).
-template <typename T>
-class retained_ptr;
+template <typename T> class retained_ptr;
 
 /**
  * Unique owning typed buffer (P2: backed by storage_handle).
@@ -41,8 +40,7 @@ class retained_ptr;
  * requires it — handle_'s destructor calls gpu_free_fn which looks up the
  * allocation stream from the cache block (plan §2.10, R1).
  */
-template <typename value_t>
-struct data_ptr
+template <typename value_t> struct data_ptr
 {
     using allocator_t = allocator<value_t>;
     MEMORY_STATIC_ASSERT_STORAGE_ELEMENT(value_t, allocator_t::alignment_bytes);
@@ -73,12 +71,11 @@ struct data_ptr
     // copy on @p stream, and a consumer on another stream could read a
     // half-written clone. Cost: one event round trip per GPU clone; use
     // copy_async() with a token where overlap matters.
-    MEMORY_FORCE_INLINE data_ptr(
-        value_t const* data,
-        size_t         size,
-        device_enum    type,
-        int            device_index = 0,
-        stream_t       stream       = nullptr)
+    MEMORY_FORCE_INLINE data_ptr(value_t const* data,
+        size_t                                  size,
+        device_enum                             type,
+        int                                     device_index = 0,
+        stream_t                                stream       = nullptr)
         : data_ptr(size, type, device_index, stream)
     {
         if (data != nullptr && !handle_.empty() && size != 0)
@@ -88,14 +85,13 @@ struct data_ptr
         }
     }
 
-    MEMORY_FORCE_INLINE data_ptr(
-        value_t const* data,
-        size_t         size,
-        device_enum    from_type,
-        device_enum    to_type,
-        int            from_index = 0,
-        int            to_index   = 0,
-        stream_t       stream     = nullptr)
+    MEMORY_FORCE_INLINE data_ptr(value_t const* data,
+        size_t                                  size,
+        device_enum                             from_type,
+        device_enum                             to_type,
+        int                                     from_index = 0,
+        int                                     to_index   = 0,
+        stream_t                                stream     = nullptr)
         : data_ptr(size, to_type, to_index, stream)
     {
         if (data != nullptr && !handle_.empty() && size != 0)
@@ -111,8 +107,7 @@ struct data_ptr
     // std::invalid_argument before any storage is acquired or work submitted
     // (plan 4.7). CPU views are always accepted. Complete on return, like clone().
     MEMORY_FORCE_INLINE explicit data_ptr(data_view<value_t> const& view)
-        : data_ptr(
-              checked_view_source(view),
+        : data_ptr(checked_view_source(view),
               view.size(),
               view.device(),
               view.device_index(),
@@ -186,7 +181,7 @@ struct data_ptr
     DATA_PTR_GPU_CALLABLE MEMORY_FORCE_INLINE bool is_aligned() const
     {
         return handle_.empty() || (reinterpret_cast<std::uintptr_t>(handle_.get()) &
-                                   (allocator_t::alignment_bytes - 1)) == 0;
+                                      (allocator_t::alignment_bytes - 1)) == 0;
     }
 
     MEMORY_FORCE_INLINE int device_index() const { return static_cast<int>(handle_.dev().index); }
@@ -208,8 +203,7 @@ struct data_ptr
 
     // Grant retained_ptr<T> access to handle_ and stream_ for the promotion
     // constructor (defined in data_ptr.h after retained_ptr<T> is complete).
-    template <typename U>
-    friend class retained_ptr;
+    template <typename U> friend class retained_ptr;
     friend struct data_view<value_t>;
 
 private:
@@ -250,8 +244,8 @@ private:
 // sizeof(Src) must equal sizeof(Dst); element counts must match.  The caller
 // must keep both data_ptrs alive until token.wait() returns.
 template <typename Src, typename Dst>
-MEMORY_FORCE_INLINE copy_token
-copy_async(data_ptr<Src> const& from, data_ptr<Dst>& to, typename allocator<Src>::stream_t stream)
+MEMORY_FORCE_INLINE copy_token copy_async(
+    data_ptr<Src> const& from, data_ptr<Dst>& to, typename allocator<Src>::stream_t stream)
 {
     static_assert(
         sizeof(Src) == sizeof(Dst), "copy_async: source and destination element sizes must match");
@@ -259,8 +253,7 @@ copy_async(data_ptr<Src> const& from, data_ptr<Dst>& to, typename allocator<Src>
     {
         throw std::invalid_argument("copy_async: element count mismatch between endpoints");
     }
-    return allocator<uint8_t>::copy_async(
-        reinterpret_cast<const uint8_t*>(from.data()),
+    return allocator<uint8_t>::copy_async(reinterpret_cast<const uint8_t*>(from.data()),
         from.size() * sizeof(Src),
         reinterpret_cast<uint8_t*>(to.data()),
         stream,
@@ -276,8 +269,7 @@ copy_async(data_ptr<Src> const& from, data_ptr<Dst>& to, typename allocator<Src>
 
 template <typename value_t>
 MEMORY_FORCE_INLINE data_view<value_t>::data_view(data_ptr<value_t> const& owner) noexcept
-    : data_view(
-          owner.data(),
+    : data_view(owner.data(),
           owner.size(),
           storage_ref<value_t>{
               owner.data(), owner.id(), owner.handle_.dev(), owner.handle_.provenance()},
@@ -298,8 +290,7 @@ MEMORY_FORCE_INLINE data_view<value_t>::data_view(
 // Both retained_ptr<T> (included through allocator.h → retained_ptr.h) and
 // data_ptr<T> are complete at this point, so the body can reference both.
 
-template <typename T>
-retained_ptr<T>::retained_ptr(data_ptr<T>&& dp)
+template <typename T> retained_ptr<T>::retained_ptr(data_ptr<T>&& dp)
 {
     if (dp.handle_.empty())
     {

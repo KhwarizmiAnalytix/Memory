@@ -62,7 +62,7 @@ def sh(cmd, cwd=None):
         return "unknown"
 
 
-def main():
+def main() -> int:
     """Run the churn reproduction protocol and write a JSON manifest."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", required=True, help="churn benchmark binary")

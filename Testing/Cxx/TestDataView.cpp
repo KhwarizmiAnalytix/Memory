@@ -190,9 +190,8 @@ MEMORYTEST(DataView, views_retained_ptr_allocated)
 
 MEMORYTEST(DataView, views_retained_ptr_adopted)
 {
-    int* raw = new int[4]{};
-    auto rp  = retained_ptr<int>::adopt(
-        raw,
+    int*           raw = new int[4]{};
+    auto           rp  = retained_ptr<int>::adopt(raw,
         4,
         execution_context::cpu(),
         [](int* p, size_t, execution_context const&) { delete[] p; });

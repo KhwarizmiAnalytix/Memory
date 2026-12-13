@@ -52,8 +52,7 @@ void profiled_cpu_memory_reporter::record_allocation(void* ptr, std::size_t nbyt
     }
 
 #if MEMORY_HAS_PROFILER
-    profiler::report_memory_usage(
-        ptr,
+    profiler::report_memory_usage(ptr,
         static_cast<int64_t>(nbytes),
         allocated,
         /*total_reserved=*/0,
@@ -99,8 +98,7 @@ void profiled_cpu_memory_reporter::record_deallocation(void* ptr, bool emit_even
 #if MEMORY_HAS_PROFILER
     if (emit_event)
     {
-        profiler::report_memory_usage(
-            ptr,
+        profiler::report_memory_usage(ptr,
             -static_cast<int64_t>(nbytes),
             allocated,
             /*total_reserved=*/0,
@@ -128,8 +126,7 @@ void profiled_cpu_memory_reporter::record_out_of_memory(std::size_t nbytes)
     }
 
 #if MEMORY_HAS_PROFILER
-    profiler::report_out_of_memory(
-        static_cast<int64_t>(nbytes),
+    profiler::report_out_of_memory(static_cast<int64_t>(nbytes),
         allocated,
         /*total_reserved=*/0,
         kCpuDeviceType,

@@ -28,8 +28,7 @@ namespace memory
 // Forward declaration: definition is in data_ptr.h (which includes retained_ptr.h
 // transitively).  The promotion constructor body is defined out-of-class in data_ptr.h
 // after both types are complete.
-template <typename T>
-struct data_ptr;
+template <typename T> struct data_ptr;
 
 // Shared-ownership typed buffer.  Multiple retained_ptr instances may reference
 // the same underlying allocation through a reference-counted control block.
@@ -46,8 +45,7 @@ struct data_ptr;
 // Slice semantics: slice(offset, count) returns a retained_ptr that references
 // the same control block (and thus the same storage_identity::alloc_id) as the
 // original, keeping the whole allocation alive as long as any slice exists.
-template <typename T>
-class retained_ptr
+template <typename T> class retained_ptr
 {
     MEMORY_STATIC_ASSERT_STORAGE_ELEMENT(T, ::memory::storage_max_alignment);
 
@@ -91,18 +89,15 @@ public:
         // Reserve the block before committing the handle: a bad_alloc here leaves
         // the caller owning the data (the deleter has not run).
         void* const block = shared_storage::allocate_block();
-        return retained_ptr(
-            shared_storage::construct(
-                block,
-                storage_handle(
-                    data,
-                    capacity * sizeof(T),
-                    deleter,
-                    deleter_ctx,
-                    ctx.dev,
-                    storage_provenance::adopted,
-                    next_allocation_id()),
-                ctx),
+        return retained_ptr(shared_storage::construct(block,
+                                storage_handle(data,
+                                    capacity * sizeof(T),
+                                    deleter,
+                                    deleter_ctx,
+                                    ctx.dev,
+                                    storage_provenance::adopted,
+                                    next_allocation_id()),
+                                ctx),
             data,
             capacity);
     }
@@ -111,8 +106,7 @@ public:
     // owned by the storage until the last reference drops; prefer the function-
     // pointer overload above on hot paths (no allocation beyond the block). A
     // callable that throws is counted in cleanup_diagnostic, not propagated.
-    static retained_ptr adopt(
-        T*                                                        data,
+    static retained_ptr adopt(T*                                  data,
         size_t                                                    capacity,
         execution_context                                         ctx,
         std::function<void(T*, size_t, execution_context const&)> deleter)
@@ -128,10 +122,8 @@ public:
         auto thunk = std::make_unique<adopt_thunk>(adopt_thunk{std::move(deleter), ctx, capacity});
         void* const block = shared_storage::allocate_block();
         // Past this point nothing throws: the thunk is released into the handle.
-        auto* const storage = shared_storage::construct(
-            block,
-            storage_handle(
-                data,
+        auto* const storage = shared_storage::construct(block,
+            storage_handle(data,
                 capacity * sizeof(T),
                 &adopt_thunk_free,
                 thunk.release(),
@@ -349,8 +341,7 @@ private:
 /// payload (std::make_shared analogue); GPU storage keeps a host control block
 /// beside the cached device allocation. Either way the payload is aligned to
 /// storage_max_alignment, `allocated`, and has its own allocation id.
-template <typename T>
-retained_ptr<T> make_retained(std::size_t count, execution_context ctx)
+template <typename T> retained_ptr<T> make_retained(std::size_t count, execution_context ctx)
 {
     if (count > std::numeric_limits<std::size_t>::max() / sizeof(T))
     {

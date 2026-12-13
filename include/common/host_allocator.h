@@ -22,11 +22,9 @@ namespace memory
 ///
 /// Stateless: every instance compares equal, so containers may swap and move
 /// freely. Failure is `std::bad_alloc`, as the standard requires.
-template <typename T, std::size_t alignment = MEMORY_ALIGNMENT>
-class host_allocator
+template <typename T, std::size_t alignment = MEMORY_ALIGNMENT> class host_allocator
 {
-    static_assert(
-        alignment >= sizeof(void*) && (alignment & (alignment - 1)) == 0,
+    static_assert(alignment >= sizeof(void*) && (alignment & (alignment - 1)) == 0,
         "host_allocator alignment must be a power of two >= sizeof(void*)");
 
 public:
@@ -36,17 +34,13 @@ public:
     using propagate_on_container_move_assignment = std::true_type;
     using is_always_equal                        = std::true_type;
 
-    template <typename U>
-    struct rebind
+    template <typename U> struct rebind
     {
         using other = host_allocator<U, alignment>;
     };
 
     constexpr host_allocator() noexcept = default;
-    template <typename U>
-    constexpr host_allocator(host_allocator<U, alignment> const&) noexcept
-    {
-    }
+    template <typename U> constexpr host_allocator(host_allocator<U, alignment> const&) noexcept {}
 
     [[nodiscard]] T* allocate(size_type n)
     {

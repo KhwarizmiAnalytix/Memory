@@ -39,7 +39,7 @@ def git(repo, *args):
         return "unknown"
 
 
-def record(a):
+def record(a) -> int:
     sha = git(a.repo, "rev-parse", "--short", "HEAD") or "unknown"
     dirty = bool(git(a.repo, "status", "--porcelain", "--untracked-files=no"))
     exe = os.path.abspath(a.exe)
@@ -123,7 +123,7 @@ def summarize(doc):
     return f"{tag}: exit {r.get('exit_code')}"
 
 
-def render(a):
+def render(a) -> int:
     cells = {(b, e): [] for b in BACKENDS for e in EVIDENCE}
     for path in sorted(glob.glob(os.path.join(a.dir, "*.json"))):
         try:

@@ -142,8 +142,7 @@ void* allocate(std::size_t nbytes, std::size_t alignment, init_policy_enum init)
 {
     LOGGING_CHECK(nbytes > 0, "cpu allocate() called with zero size: {}", nbytes);
 
-    LOGGING_CHECK(
-        is_valid_alignment(alignment),
+    LOGGING_CHECK(is_valid_alignment(alignment),
         "cpu allocate() called with invalid alignment: {} (must be power of 2 >= {})",
         alignment,
         sizeof(void*));
@@ -335,8 +334,7 @@ void stats_print() noexcept
 bool process_info(process_memory_info& info) noexcept
 {
 #if MEMORY_HAS_MIMALLOC && MEMORY_HAS_MIMALLOC_STATS
-    mi_process_info(
-        &info.elapsed_msecs,
+    mi_process_info(&info.elapsed_msecs,
         &info.user_msecs,
         &info.system_msecs,
         &info.current_rss,

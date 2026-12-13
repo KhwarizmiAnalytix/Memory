@@ -40,8 +40,7 @@ namespace memory
 /// Thread-safe. The destructor waits for in-flight transfers; if one cannot be
 /// proven complete its slot's pinned memory is deliberately leaked rather than
 /// recycled under a running transfer.
-template <typename T>
-class pinned_staging_ring
+template <typename T> class pinned_staging_ring
 {
 public:
     class slot

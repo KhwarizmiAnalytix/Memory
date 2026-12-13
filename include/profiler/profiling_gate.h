@@ -32,8 +32,7 @@ public:
     static constexpr std::uint32_t kStride = 256;
 
     /// @p query returns whether a memory-profiling session is active.
-    template <typename Query>
-    static bool active(Query&& query) noexcept(noexcept(query()))
+    template <typename Query> static bool active(Query&& query) noexcept(noexcept(query()))
     {
         if (seen_active_.load(std::memory_order_relaxed))
         {

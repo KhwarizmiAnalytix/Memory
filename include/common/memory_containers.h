@@ -21,7 +21,6 @@
 #include <unordered_map>
 #include <unordered_set>
 
-template <typename T>
-using memory_set = std::unordered_set<T>;
+template <typename T> using memory_set = std::unordered_set<T>;
 template <typename K, typename V, typename H = std::hash<K>>
 using memory_map = std::unordered_map<K, V, H>;

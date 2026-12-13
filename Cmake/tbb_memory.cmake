@@ -2,40 +2,44 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma Intel TBB -
-# Memory Allocator Backend (Threading Building Blocks) Scalable Memory Allocation
+# XSigma Intel TBB - Memory Allocator Backend (Threading Building Blocks)
+# Scalable Memory Allocation
 
-# This module configures Intel TBB's scalable memory allocator (tbbmalloc). It is activated when
-# MEMORY_ENABLE_TBB=ON.
+# This module configures Intel TBB's scalable memory allocator (tbbmalloc). It
+# is activated when MEMORY_ENABLE_TBB=ON.
 #
-# If tbb_multithreading.cmake has already acquired TBB (PARALLEL_ENABLE_TBB=ON), the TBB::tbbmalloc
-# target is available and this module just wraps it. Otherwise it acquires TBB from source itself
-# before creating Tbb::tbbmalloc.
+# If tbb_multithreading.cmake has already acquired TBB (PARALLEL_ENABLE_TBB=ON),
+# the TBB::tbbmalloc target is available and this module just wraps it.
+# Otherwise it acquires TBB from source itself before creating Tbb::tbbmalloc.
 
 cmake_minimum_required(VERSION 3.16)
 
 include_guard(GLOBAL)
 
-option(MEMORY_ENABLE_TBB "Enable Intel TBB scalable memory allocator (tbbmalloc) support." OFF)
+option(MEMORY_ENABLE_TBB
+       "Enable Intel TBB scalable memory allocator (tbbmalloc) support." OFF
+)
 mark_as_advanced(MEMORY_ENABLE_TBB)
 
 # Gate: only proceed if TBB memory allocator is requested
 if(NOT MEMORY_ENABLE_TBB)
-  message(STATUS "Intel TBB memory allocator is disabled (MEMORY_ENABLE_TBB=OFF)")
+  message(
+    STATUS "Intel TBB memory allocator is disabled (MEMORY_ENABLE_TBB=OFF)"
+  )
   return()
 endif()
 
 message(STATUS "Configuring Intel TBB memory allocator support...")
 
 # =============================================================================
-# Step 1: Acquire TBB
-# if not already done by tbb_multithreading.cmake
+# Step 1: Acquire TBB if not already done by tbb_multithreading.cmake
 
 if(NOT TARGET TBB::tbb)
-  # TBB has not been acquired yet — acquire it now. (tbb_multithreading.cmake was skipped because
-  # PARALLEL_ENABLE_TBB=OFF)
+  # TBB has not been acquired yet — acquire it now. (tbb_multithreading.cmake
+  # was skipped because PARALLEL_ENABLE_TBB=OFF)
 
-  # Reuse the same configuration options if already defined, otherwise declare them
+  # Reuse the same configuration options if already defined, otherwise declare
+  # them
   if(NOT DEFINED PROJECT_TBB_FORCE_BUILD_FROM_SOURCE)
     option(PROJECT_TBB_FORCE_BUILD_FROM_SOURCE
            "Force building TBB from source instead of using system TBB" OFF
@@ -44,7 +48,9 @@ if(NOT TARGET TBB::tbb)
   endif()
 
   if(NOT DEFINED PROJECT_TBB_VERSION)
-    set(PROJECT_TBB_VERSION "v2021.13.0" CACHE STRING "TBB version to build from source")
+    set(PROJECT_TBB_VERSION "v2021.13.0"
+        CACHE STRING "TBB version to build from source"
+    )
     mark_as_advanced(PROJECT_TBB_VERSION)
   endif()
 
@@ -58,7 +64,10 @@ if(NOT TARGET TBB::tbb)
   set(_tbb_memory_acquired_tbb FALSE)
 
   if(NOT PROJECT_TBB_FORCE_BUILD_FROM_SOURCE)
-    message(STATUS "Searching for system-installed Intel TBB (for memory allocator)...")
+    message(
+      STATUS
+        "Searching for system-installed Intel TBB (for memory allocator)..."
+    )
 
     find_package(TBB QUIET)
 
@@ -129,18 +138,28 @@ if(NOT TARGET TBB::tbb)
     endif()
 
     if(WIN32)
-      set(TBB_WINDOWS_DRIVER OFF CACHE BOOL "Build TBB for Windows kernel mode" FORCE)
-      set(CMAKE_POSITION_INDEPENDENT_CODE OFF CACHE BOOL "Disable PIC on Windows" FORCE)
+      set(TBB_WINDOWS_DRIVER OFF CACHE BOOL "Build TBB for Windows kernel mode"
+                                       FORCE
+      )
+      set(CMAKE_POSITION_INDEPENDENT_CODE OFF
+          CACHE BOOL "Disable PIC on Windows" FORCE
+      )
       set(TBB_ENABLE_PIC OFF CACHE BOOL "Disable TBB PIC on Windows" FORCE)
-      set(CMAKE_CXX_COMPILE_OPTIONS_PIC "" CACHE STRING "Clear PIC options" FORCE)
+      set(CMAKE_CXX_COMPILE_OPTIONS_PIC "" CACHE STRING "Clear PIC options"
+                                                 FORCE
+      )
       set(CMAKE_C_COMPILE_OPTIONS_PIC "" CACHE STRING "Clear PIC options" FORCE)
     endif()
 
     message(STATUS "Downloading Intel TBB source code...")
 
     if(WIN32)
-      set(_SAVED_CMAKE_POSITION_INDEPENDENT_CODE ${CMAKE_POSITION_INDEPENDENT_CODE})
-      set(_SAVED_CMAKE_CXX_COMPILE_OPTIONS_PIC "${CMAKE_CXX_COMPILE_OPTIONS_PIC}")
+      set(_SAVED_CMAKE_POSITION_INDEPENDENT_CODE
+          ${CMAKE_POSITION_INDEPENDENT_CODE}
+      )
+      set(_SAVED_CMAKE_CXX_COMPILE_OPTIONS_PIC
+          "${CMAKE_CXX_COMPILE_OPTIONS_PIC}"
+      )
       set(_SAVED_CMAKE_C_COMPILE_OPTIONS_PIC "${CMAKE_C_COMPILE_OPTIONS_PIC}")
 
       set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
@@ -151,14 +170,21 @@ if(NOT TARGET TBB::tbb)
     FetchContent_MakeAvailable(oneTBB)
 
     if(WIN32)
-      set(CMAKE_POSITION_INDEPENDENT_CODE ${_SAVED_CMAKE_POSITION_INDEPENDENT_CODE})
-      set(CMAKE_CXX_COMPILE_OPTIONS_PIC "${_SAVED_CMAKE_CXX_COMPILE_OPTIONS_PIC}")
+      set(CMAKE_POSITION_INDEPENDENT_CODE
+          ${_SAVED_CMAKE_POSITION_INDEPENDENT_CODE}
+      )
+      set(CMAKE_CXX_COMPILE_OPTIONS_PIC
+          "${_SAVED_CMAKE_CXX_COMPILE_OPTIONS_PIC}"
+      )
       set(CMAKE_C_COMPILE_OPTIONS_PIC "${_SAVED_CMAKE_C_COMPILE_OPTIONS_PIC}")
     endif()
 
     FetchContent_GetProperties(oneTBB)
     if(NOT onetbb_POPULATED)
-      message(FATAL_ERROR "Failed to download Intel TBB from ${PROJECT_TBB_REPOSITORY}")
+      message(
+        FATAL_ERROR
+          "Failed to download Intel TBB from ${PROJECT_TBB_REPOSITORY}"
+      )
     endif()
 
     message(STATUS "✅ Successfully downloaded Intel TBB source")
@@ -166,33 +192,38 @@ if(NOT TARGET TBB::tbb)
     message(STATUS "   Binary directory: ${onetbb_BINARY_DIR}")
 
     if(NOT TARGET TBB::tbb)
-      message(FATAL_ERROR "TBB::tbb target was not created after building from source")
+      message(
+        FATAL_ERROR "TBB::tbb target was not created after building from source"
+      )
     endif()
 
     set(TBB_FROM_SOURCE TRUE)
     set(TBB_FOUND TRUE CACHE BOOL "TBB was found or built successfully" FORCE)
     set(TBB_FROM_SOURCE TRUE CACHE BOOL "TBB was built from source" FORCE)
-    set(TBB_SOURCE_DIR ${onetbb_SOURCE_DIR} CACHE PATH "TBB source directory" FORCE)
-    set(TBB_BINARY_DIR ${onetbb_BINARY_DIR} CACHE PATH "TBB binary directory" FORCE)
+    set(TBB_SOURCE_DIR ${onetbb_SOURCE_DIR} CACHE PATH "TBB source directory"
+                                                  FORCE
+    )
+    set(TBB_BINARY_DIR ${onetbb_BINARY_DIR} CACHE PATH "TBB binary directory"
+                                                  FORCE
+    )
 
     message(STATUS "✅ Successfully built Intel TBB from source")
   endif()
 endif()
 
 # =============================================================================
-# Step 2: Verify
-# tbbmalloc target is available
+# Step 2: Verify tbbmalloc target is available
 
 if(NOT TARGET TBB::tbbmalloc)
   message(
-    WARNING "TBB::tbbmalloc target is not available - memory allocator support may be limited"
+    WARNING
+      "TBB::tbbmalloc target is not available - memory allocator support may be limited"
   )
   return()
 endif()
 
 # =============================================================================
-# Step 3: Create
-# Tbb::tbbmalloc interface target
+# Step 3: Create Tbb::tbbmalloc interface target
 
 if(NOT TARGET Tbb::tbbmalloc)
   add_library(Tbb::tbbmalloc INTERFACE IMPORTED)
@@ -202,8 +233,7 @@ endif()
 message(STATUS "   TBB::tbbmalloc target available")
 
 # =============================================================================
-# Step 4: Configure
-# output directories for the tbbmalloc target
+# Step 4: Configure output directories for the tbbmalloc target
 
 if(TBB_FROM_SOURCE AND TARGET tbbmalloc)
   foreach(config Debug Release RelWithDebInfo MinSizeRel)

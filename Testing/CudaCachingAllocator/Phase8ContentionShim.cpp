@@ -109,12 +109,11 @@ void run_worker(std::atomic<bool> const& go, size_t ops, Body&& body, worker_out
     }
     out.end_ns           = phase0::now_ns();
     lock_counts const l1 = thread_locks();
-    out.locks            = {
-        l1.acquisitions - l0.acquisitions,
-        l1.contended - l0.contended,
-        l1.wait_ns - l0.wait_ns,
-        l1.outer - l0.outer,
-        l1.hold_cycles - l0.hold_cycles};
+    out.locks            = {l1.acquisitions - l0.acquisitions,
+                   l1.contended - l0.contended,
+                   l1.wait_ns - l0.wait_ns,
+                   l1.outer - l0.outer,
+                   l1.hold_cycles - l0.hold_cycles};
 }
 
 // preserve the vendor API enum representation in this
@@ -252,16 +251,14 @@ phase0::result run_config(
         misses += static_cast<double>(st.cache_misses.load());
     }
 
-    r.name   = w == workload::warm ? "warm_alloc_free" : "mixed_replay";
-    r.params = {
-        {"threads", std::to_string(threads)},
-        {"rep", std::to_string(rep)},
-        {"ops_per_thread", std::to_string(ops_per_thread)},
-        {"arenas", std::to_string(arenas)},
-        {"lock_instrumented", LOCK_STATS_ENABLED ? "yes" : "no"}};
+    r.name     = w == workload::warm ? "warm_alloc_free" : "mixed_replay";
+    r.params   = {{"threads", std::to_string(threads)},
+          {"rep", std::to_string(rep)},
+          {"ops_per_thread", std::to_string(ops_per_thread)},
+          {"arenas", std::to_string(arenas)},
+          {"lock_instrumented", LOCK_STATS_ENABLED ? "yes" : "no"}};
     r.batch    = kBatch;
-    r.counters = {
-        {"wall_s", wall_s},
+    r.counters = {{"wall_s", wall_s},
         {"ops_per_sec", total_ops / wall_s},
         {"ns_per_op_per_thread", wall_s * 1e9 * static_cast<double>(threads) / total_ops},
         {"driver_malloc_total", static_cast<double>(m1 - m0)},
@@ -276,14 +273,12 @@ phase0::result run_config(
 #if LOCK_STATS_ENABLED
     r.counters.push_back(
         {"lock_acquisitions_per_op", static_cast<double>(lk.acquisitions) / total_ops});
-    r.counters.push_back(
-        {"lock_contended_fraction",
-         lk.acquisitions ? static_cast<double>(lk.contended) / static_cast<double>(lk.acquisitions)
-                         : 0.0});
+    r.counters.push_back({"lock_contended_fraction",
+        lk.acquisitions ? static_cast<double>(lk.contended) / static_cast<double>(lk.acquisitions)
+                        : 0.0});
     r.counters.push_back({"lock_wait_ns_per_op", static_cast<double>(lk.wait_ns) / total_ops});
-    r.counters.push_back(
-        {"lock_wait_share_of_time",
-         static_cast<double>(lk.wait_ns) / (wall_s * 1e9 * static_cast<double>(threads))});
+    r.counters.push_back({"lock_wait_share_of_time",
+        static_cast<double>(lk.wait_ns) / (wall_s * 1e9 * static_cast<double>(threads))});
     // Critical-section length: mean outermost hold per acquisition, raw and with the empty-lock
     // floor (two TSC reads) subtracted; hold_share = locked time / wall time (1.0 = lock never
     // idle).
@@ -292,9 +287,8 @@ phase0::result run_config(
                                     : 0.0;
     r.counters.push_back({"lock_hold_ns_per_acq_raw", hold_ns});
     r.counters.push_back({"lock_hold_ns_per_acq_net", std::max(0.0, hold_ns - g_hold_floor_ns)});
-    r.counters.push_back(
-        {"lock_hold_share_of_wall",
-         static_cast<double>(lk.hold_cycles) / g_cycles_per_ns / (wall_s * 1e9)});
+    r.counters.push_back({"lock_hold_share_of_wall",
+        static_cast<double>(lk.hold_cycles) / g_cycles_per_ns / (wall_s * 1e9)});
 #else
     (void)lk;
 #endif
@@ -311,26 +305,22 @@ static int run_main(int argc, char** argv)
     bool const     quick = phase0::has_flag(argc, argv, "--quick");
     std::string    out   = phase0::arg_value(argc, argv, "--out", "contention.json");
     size_t const   reps  = std::stoul(phase0::arg_value(argc, argv, "--reps", quick ? "1" : "3"));
-    phase0::report rep(
-        LOCK_STATS_ENABLED ? "gpu_cache_shim_contention_lockwait"
+    phase0::report rep(LOCK_STATS_ENABLED ? "gpu_cache_shim_contention_lockwait"
 #if defined(BENCH_LOCK_KIND)
-                           : "gpu_cache_shim_contention_spin",
+                                          : "gpu_cache_shim_contention_spin",
 #else
-                           : "gpu_cache_shim_contention",
+                                          : "gpu_cache_shim_contention",
 #endif
         "deterministic runtime shim (HIP labels); thread-safe fake driver; no GPU; host cost only",
         phase0::arg_value(argc, argv, "--repo", "."));
     rep.set_build(phase0::compiler_string(), phase0::kNdebug);
     rep.set_evidence("hip", "shim");
-    rep.note(
-        "fake_driver",
+    rep.note("fake_driver",
         "cudaMalloc/cudaFree are malloc/free, events never block; driver latency excluded");
     rep.note("quick", quick ? "yes (reduced ops; not baseline-grade)" : "no");
-    rep.note(
-        "replay",
+    rep.note("replay",
         "per-thread seeded xorshift (seed 1000+tid); sequence deterministic, interleaving is not");
-    rep.note(
-        "lock_wait",
+    rep.note("lock_wait",
         LOCK_STATS_ENABLED
             ? "measured: std::recursive_mutex replaced by a timing drop-in (lock_wait_mutex.h); "
               "try_lock first, wait timed only when the lock was held"
@@ -376,8 +366,7 @@ static int run_main(int argc, char** argv)
     bool const sweep = phase0::has_flag(argc, argv, "--arena-sweep");
     if (sweep)
     {
-        rep.note(
-            "arena_sweep",
+        rep.note("arena_sweep",
             "K independent cuda_caching_allocator instances, thread t uses t % K; upper bound for "
             "an arena design: no cross-arena free, shared budget or shared stats");
     }
@@ -399,8 +388,7 @@ static int run_main(int argc, char** argv)
                 {
                     phase0::result res = run_config(
                         w, threads, w == workload::warm ? warm_ops : mixed_ops, r, arenas);
-                    std::fprintf(
-                        stderr,
+                    std::fprintf(stderr,
                         "%-16s T=%-2zu K=%-2zu rep=%zu  %.3g ops/s  %s\n",
                         res.name.c_str(),
                         threads,

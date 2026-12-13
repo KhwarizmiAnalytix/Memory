@@ -2,18 +2,18 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma CUDA
-# Configuration Module
+# XSigma CUDA Configuration Module
 
-# This module handles CUDA compilation support for GPU acceleration. It manages CUDA toolkit
-# detection, architecture configuration, and allocation strategy selection for GPU memory
-# management.
+# This module handles CUDA compilation support for GPU acceleration. It manages
+# CUDA toolkit detection, architecture configuration, and allocation strategy
+# selection for GPU memory management.
 
 # Include guard to prevent multiple inclusions
 include_guard(GLOBAL)
 
 # Default SM list shared with Vectorization (Turing+). sm_70 (Volta) was removed
-# in CUDA 12.8; CUDA 13.x starts at sm_75. Keep Memory and Vectorization in sync.
+# in CUDA 12.8; CUDA 13.x starts at sm_75. Keep Memory and Vectorization in
+# sync.
 set(XSIGMA_CUDA_ARCHITECTURES_DEFAULT "75;80;86;89;90")
 
 # CUDA is not supported with the MinGW/MSYS2 toolchain in this project.
@@ -26,22 +26,26 @@ endif()
 if(CMAKE_CUDA_COMPILER_LOADED)
   # Nothing to select.
 elseif("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
-  set(CMAKE_CUDA_COMPILER "${CMAKE_CXX_COMPILER}" CACHE FILEPATH "CUDA compiler (Clang)")
-  message(STATUS "CUDA: using Clang ${CMAKE_CXX_COMPILER_VERSION} as CUDA compiler")
+  set(CMAKE_CUDA_COMPILER "${CMAKE_CXX_COMPILER}" CACHE FILEPATH
+                                                        "CUDA compiler (Clang)"
+  )
+  message(
+    STATUS "CUDA: using Clang ${CMAKE_CXX_COMPILER_VERSION} as CUDA compiler"
+  )
 else()
-  # With nvcc as CMAKE_CUDA_COMPILER, CMAKE_CXX_COMPILER only selects the compiler
-  # CMake uses for plain CXX-language sources -- nvcc's own host-side codegen is
-  # controlled by the separate CMAKE_CUDA_HOST_COMPILER variable (nvcc's -ccbin),
-  # which CMake does NOT automatically default to CMAKE_CXX_COMPILER in this
-  # project's configuration. Left unset, nvcc silently falls back to whatever
-  # gcc/g++ resolves to on PATH, ignoring any g++-<N> version explicitly selected
-  # via setup.py's compiler token (e.g. `gcc-12`). Confirmed: with
-  # CMAKE_CXX_COMPILER=g++-12 selected but this unset, nvcc still invoked the
-  # system default g++-13 for host compilation -- the resulting "internal
-  # compiler error in try_forward_edges, cfgcleanup.cc" crash's bug-report
-  # message pointed at gcc-13's README.Bugs, not gcc-12's, and reproduced the
-  # exact GCC-13 ICE this file documents further below even though GCC 13 was
-  # never the version requested.
+  # With nvcc as CMAKE_CUDA_COMPILER, CMAKE_CXX_COMPILER only selects the
+  # compiler CMake uses for plain CXX-language sources -- nvcc's own host-side
+  # codegen is controlled by the separate CMAKE_CUDA_HOST_COMPILER variable
+  # (nvcc's -ccbin), which CMake does NOT automatically default to
+  # CMAKE_CXX_COMPILER in this project's configuration. Left unset, nvcc
+  # silently falls back to whatever gcc/g++ resolves to on PATH, ignoring any
+  # g++-<N> version explicitly selected via setup.py's compiler token (e.g.
+  # `gcc-12`). Confirmed: with CMAKE_CXX_COMPILER=g++-12 selected but this
+  # unset, nvcc still invoked the system default g++-13 for host compilation --
+  # the resulting "internal compiler error in try_forward_edges, cfgcleanup.cc"
+  # crash's bug-report message pointed at gcc-13's README.Bugs, not gcc-12's,
+  # and reproduced the exact GCC-13 ICE this file documents further below even
+  # though GCC 13 was never the version requested.
   if(NOT DEFINED CMAKE_CUDA_HOST_COMPILER)
     set(CMAKE_CUDA_HOST_COMPILER "${CMAKE_CXX_COMPILER}")
   endif()
@@ -50,8 +54,8 @@ endif()
 find_package(CUDAToolkit REQUIRED)
 
 # CMake identifies Clang as a CUDA compiler by compiling a probe for a fixed GPU
-# architecture. Releases before 3.31.10 only probe sm_52 and older, which
-# CUDA 13 no longer supports, so identification fails.
+# architecture. Releases before 3.31.10 only probe sm_52 and older, which CUDA
+# 13 no longer supports, so identification fails.
 if(NOT CMAKE_CUDA_COMPILER_LOADED
    AND CMAKE_CXX_COMPILER_ID MATCHES "Clang"
    AND CMAKE_CUDA_COMPILER STREQUAL CMAKE_CXX_COMPILER
@@ -71,20 +75,28 @@ enable_language(CUDA)
 
 # Version checks using consistent CUDAToolkit variables
 if(CUDAToolkit_VERSION VERSION_LESS "12.0")
-  message(FATAL_ERROR "XSigma requires CUDA 12.0 or above. Found: ${CUDAToolkit_VERSION}")
+  message(
+    FATAL_ERROR
+      "XSigma requires CUDA 12.0 or above. Found: ${CUDAToolkit_VERSION}"
+  )
 endif()
 
-if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA" AND CMAKE_CUDA_COMPILER_VERSION VERSION_LESS "9.2")
+if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA" AND CMAKE_CUDA_COMPILER_VERSION
+                                                VERSION_LESS "9.2"
+)
   message(FATAL_ERROR "XSigma CUDA support requires compiler version 9.2+")
 endif()
 
-# Check for version conflicts (nvcc only — Clang reports its own version, not the toolkit version)
-if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA" AND NOT CMAKE_CUDA_COMPILER_VERSION VERSION_EQUAL
-                                                CUDAToolkit_VERSION
+# Check for version conflicts (nvcc only — Clang reports its own version, not
+# the toolkit version)
+if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA"
+   AND NOT CMAKE_CUDA_COMPILER_VERSION VERSION_EQUAL CUDAToolkit_VERSION
 )
   message(
-    FATAL_ERROR "Found two conflicting CUDA versions:\n"
-                "Compiler V${CMAKE_CUDA_COMPILER_VERSION} and\n" "Toolkit V${CUDAToolkit_VERSION}"
+    FATAL_ERROR
+      "Found two conflicting CUDA versions:\n"
+      "Compiler V${CMAKE_CUDA_COMPILER_VERSION} and\n"
+      "Toolkit V${CUDAToolkit_VERSION}"
   )
 endif()
 
@@ -98,14 +110,17 @@ if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
     message(STATUS "CUDA supports C++20 standard")
     set(CMAKE_CUDA_STANDARD 20)
   else()
-    message(FATAL_ERROR "Memory requires NVIDIA CUDA 12.0 or newer for C++20 support")
+    message(
+      FATAL_ERROR "Memory requires NVIDIA CUDA 12.0 or newer for C++20 support"
+    )
   endif()
 else()
-  # Clang as CUDA compiler: match Memory's C++ standard.
-  # MEMORY_CXX_STANDARD is set before include("${MEMORY_SOURCE_DIR}/Cmake/cuda.cmake"); CMAKE_CXX_STANDARD may still
-  # be a CLI/cache value because Memory only applies MEMORY_CXX_STANDARD to
-  # CMAKE_CXX_STANDARD after this include. Preferring MEMORY_CXX_STANDARD keeps
-  # CUDA TUs on the project's selected standard.
+  # Clang as CUDA compiler: match Memory's C++ standard. MEMORY_CXX_STANDARD is
+  # set before include("${MEMORY_SOURCE_DIR}/Cmake/cuda.cmake");
+  # CMAKE_CXX_STANDARD may still be a CLI/cache value because Memory only
+  # applies MEMORY_CXX_STANDARD to CMAKE_CXX_STANDARD after this include.
+  # Preferring MEMORY_CXX_STANDARD keeps CUDA TUs on the project's selected
+  # standard.
   if(DEFINED MEMORY_CXX_STANDARD AND MEMORY_CXX_STANDARD)
     set(CMAKE_CUDA_STANDARD ${MEMORY_CXX_STANDARD})
   elseif(CMAKE_CXX_STANDARD)
@@ -127,7 +142,9 @@ endif()
 # Vectorization in sync via XSIGMA_CUDA_ARCHITECTURES_DEFAULT (defined above).
 
 # GPU Architecture options — only gens still supported by CUDA 12.8+ / 13.x.
-set(PROJECT_CUDA_ARCH_OPTIONS "native" CACHE STRING "Which GPU Architecture(s) to compile for")
+set(PROJECT_CUDA_ARCH_OPTIONS "native"
+    CACHE STRING "Which GPU Architecture(s) to compile for"
+)
 set_property(
   CACHE PROJECT_CUDA_ARCH_OPTIONS
   PROPERTY STRINGS
@@ -158,7 +175,9 @@ elseif(PROJECT_CUDA_ARCH_OPTIONS STREQUAL "none")
 endif()
 
 # Set up CUDA libraries using modern imported targets
-set(PROJECT_CUDA_LIBRARIES CUDA::cudart CUDA::cuda_driver CUDA::cusparse CUDA::curand CUDA::cublas)
+set(PROJECT_CUDA_LIBRARIES CUDA::cudart CUDA::cuda_driver CUDA::cusparse
+                           CUDA::curand CUDA::cublas
+)
 
 # Add nvperf_host if available (optional NVIDIA performance libraries)
 if(TARGET CUDA::nvperf_host)
@@ -170,13 +189,17 @@ list(APPEND PROJECT_DEPENDENCY_LIBS ${PROJECT_CUDA_LIBRARIES})
 
 # Add include directories (using modern CUDAToolkit variables)
 include_directories(SYSTEM "${CUDAToolkit_INCLUDE_DIRS}")
-include_directories(SYSTEM "${CUDAToolkit_INCLUDE_DIRS}/thrust/system/cuda/detail")
+include_directories(
+  SYSTEM "${CUDAToolkit_INCLUDE_DIRS}/thrust/system/cuda/detail"
+)
 
 # Add CUDA compiler flags
 if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
   # nvcc-specific flags
   string(APPEND CMAKE_CUDA_FLAGS " -Xnvlink=--suppress-stack-size-warning")
-  string(APPEND CMAKE_CUDA_FLAGS " -Wno-deprecated-gpu-targets --expt-extended-lambda")
+  string(APPEND CMAKE_CUDA_FLAGS
+         " -Wno-deprecated-gpu-targets --expt-extended-lambda"
+  )
   if(NOT MSVC)
     if(CMAKE_BUILD_TYPE STREQUAL "Debug")
       string(APPEND CMAKE_CUDA_FLAGS " -g -G")
@@ -185,8 +208,8 @@ if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
     endif()
   endif()
 else()
-  # Clang CUDA flags
-  # Clang identifies only the CUDA releases it knows and warns about newer ones.
+  # Clang CUDA flags Clang identifies only the CUDA releases it knows and warns
+  # about newer ones.
   string(APPEND CMAKE_CUDA_FLAGS " -Wno-unknown-cuda-version")
 endif()
 

@@ -107,9 +107,8 @@ TEST_F(TestPhase2CopySync, NullptrHandling)
 {
     std::vector<float> dst(size_floats, 1.0f);
 
-    EXPECT_THROW(
-        allocator<float>::copy_sync(
-            nullptr, size_floats, dst.data(), device_enum::CPU, device_enum::CPU),
+    EXPECT_THROW(allocator<float>::copy_sync(
+                     nullptr, size_floats, dst.data(), device_enum::CPU, device_enum::CPU),
         std::invalid_argument);
 
     // Destination should be unchanged
@@ -119,9 +118,8 @@ TEST_F(TestPhase2CopySync, NullptrHandling)
     }
 
     std::vector<float> src(size_floats, 2.0f);
-    EXPECT_THROW(
-        allocator<float>::copy_sync(
-            src.data(), size_floats, nullptr, device_enum::CPU, device_enum::CPU),
+    EXPECT_THROW(allocator<float>::copy_sync(
+                     src.data(), size_floats, nullptr, device_enum::CPU, device_enum::CPU),
         std::invalid_argument);
 }
 
@@ -194,13 +192,11 @@ TEST_F(TestPhase2CopySync, SizeOverflowDetection)
 
     // Huge count that overflows when multiplied by sizeof(float)
     // This should throw std::overflow_error
-    EXPECT_THROW(
-        allocator<float>::copy_sync(
-            src.data(),
-            std::numeric_limits<size_t>::max(),  // Will overflow
-            dst.data(),
-            device_enum::CPU,
-            device_enum::CPU),
+    EXPECT_THROW(allocator<float>::copy_sync(src.data(),
+                     std::numeric_limits<size_t>::max(),  // Will overflow
+                     dst.data(),
+                     device_enum::CPU,
+                     device_enum::CPU),
         std::overflow_error);
 }
 

@@ -125,8 +125,7 @@ private:
     std::shared_ptr<callback_state> state_{std::make_shared<callback_state>()};
 };
 
-template <typename T>
-class pinned_host
+template <typename T> class pinned_host
 {
 public:
     explicit pinned_host(size_t count) : count_(count)
@@ -154,13 +153,11 @@ void fill_device(data_ptr<float>& buffer, float value, cudaStream_t stream)
     {
         host.data()[i] = value;
     }
-    ASSERT_EQ(
-        cudaMemcpyAsync(
-            buffer.data(),
-            host.data(),
-            buffer.size() * sizeof(float),
-            cudaMemcpyHostToDevice,
-            stream),
+    ASSERT_EQ(cudaMemcpyAsync(buffer.data(),
+                  host.data(),
+                  buffer.size() * sizeof(float),
+                  cudaMemcpyHostToDevice,
+                  stream),
         cudaSuccess);
     ASSERT_EQ(cudaStreamSynchronize(stream), cudaSuccess);
 }
@@ -210,8 +207,7 @@ TEST_F(Phase4Hardware, CloneIsCompleteOnReturn)
     EXPECT_EQ(cudaStreamQuery(s.stream), cudaSuccess) << "the clone's copy must be finished";
 
     pinned_host<float> host(kCount);
-    ASSERT_EQ(
-        cudaMemcpy(host.data(), copy.data(), kCount * sizeof(float), cudaMemcpyDeviceToHost),
+    ASSERT_EQ(cudaMemcpy(host.data(), copy.data(), kCount * sizeof(float), cudaMemcpyDeviceToHost),
         cudaSuccess);
     EXPECT_EQ(host.data()[0], 5.0F);
     EXPECT_EQ(host.data()[kCount - 1], 5.0F);
@@ -236,8 +232,7 @@ TEST_F(Phase4Hardware, CopySyncOnAnExplicitStreamWaitsForItsOwnCopy)
             blocker.open();
         });
     const auto started = clock_type::now();
-    allocator<float>::copy_sync(
-        source.data(),
+    allocator<float>::copy_sync(source.data(),
         kCount,
         destination.data(),
         device_enum::CUDA,
@@ -272,13 +267,11 @@ TEST_F(Phase4Hardware, StreamWaitOrdersAConsumerThatRecordStreamAloneDoesNot)
     auto const read_on_consumer = [&]
     {
         host.data()[0] = -1.0F;
-        ASSERT_EQ(
-            cudaMemcpyAsync(
-                host.data(),
-                destination.data(),
-                sizeof(float),
-                cudaMemcpyDeviceToHost,
-                consumer.stream),
+        ASSERT_EQ(cudaMemcpyAsync(host.data(),
+                      destination.data(),
+                      sizeof(float),
+                      cudaMemcpyDeviceToHost,
+                      consumer.stream),
             cudaSuccess);
     };
 
@@ -361,9 +354,8 @@ TEST_F(Phase4Hardware, DefaultStreamModesAreExplicit)
     allocator<float>::free(device_ptr, device_enum::CUDA, 0, 64, nullptr);
 
 #ifdef cudaStreamPerThread
-    EXPECT_THROW(
-        (void)allocator<float>::allocate(
-            64, device_enum::CUDA, 0, static_cast<void*>(cudaStreamPerThread)),
+    EXPECT_THROW((void)allocator<float>::allocate(
+                     64, device_enum::CUDA, 0, static_cast<void*>(cudaStreamPerThread)),
         std::invalid_argument);
 #endif
 }
@@ -517,9 +509,8 @@ TEST_F(Phase6Hardware, RetainedPinnedCopySurvivesDroppedHandlesUntilCompletion)
     EXPECT_EQ(service.failed_count(), 0U);
 
     pinned_host<float> check(kCount);
-    ASSERT_EQ(
-        cudaMemcpy(
-            check.data(), destination.data(), kCount * sizeof(float), cudaMemcpyDeviceToHost),
+    ASSERT_EQ(cudaMemcpy(
+                  check.data(), destination.data(), kCount * sizeof(float), cudaMemcpyDeviceToHost),
         cudaSuccess);
     EXPECT_EQ(check.data()[0], 3.0F);
     EXPECT_EQ(check.data()[kCount - 1], 3.0F);
@@ -545,10 +536,8 @@ TEST_F(Phase6Hardware, StagingRingReusesASlotOnlyAfterItsTransferCompletes)
         {
             slot.data()[j] = static_cast<float>(i + 1);
         }
-        ring.submit(
-            slot,
-            allocator<float>::copy_async(
-                slot.data(),
+        ring.submit(slot,
+            allocator<float>::copy_async(slot.data(),
                 kCount,
                 device_buffer.data(),
                 s.stream,
@@ -608,9 +597,8 @@ TEST_F(Phase4Hardware, AdmissionUnderPressureRefusesOrWaitsAndLeaksNothing)
     (void)allocator<float>::copy_async_retained(src, dst, s.stream);
     ASSERT_EQ(service.pending_count(), 2U);
 
-    EXPECT_THROW(
-        (void)allocator<float>::copy_async_retained(
-            src, dst, s.stream, /*wait_for_admission=*/false),
+    EXPECT_THROW((void)allocator<float>::copy_async_retained(
+                     src, dst, s.stream, /*wait_for_admission=*/false),
         std::runtime_error);
     EXPECT_EQ(service.pending_count(), 2U) << "a refused copy must not have been submitted";
 
@@ -685,9 +673,8 @@ TEST_F(Phase4Hardware, ServiceContentionMeasurement)
             th.join();
         }
         double const sec = std::chrono::duration<double>(clock_type::now() - t0).count();
-        std::printf(
-            "CONTENTION threads=%d ops=%d seconds=%.3f ops_per_sec=%.0f per_thread_us=%.2f "
-            "errors=%d\n",
+        std::printf("CONTENTION threads=%d ops=%d seconds=%.3f ops_per_sec=%.0f per_thread_us=%.2f "
+                    "errors=%d\n",
             threads,
             threads * kIters,
             sec,

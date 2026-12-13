@@ -4,18 +4,19 @@
 # lto.cmake — per-target LTO + linker
 #
 # Defaults (override with -D<PREFIX>_LTO_MODE=… and -D<PREFIX>_LINKER_CHOICE=…):
-#   PERFORMANCE + non-Debug  → LTO_MODE auto (Clang GNU driver: ThinLTO; GCC/MSVC: IPO)
-#   SUPPORT or Debug         → LTO off
-#   Linker default           → best available: LTO on prefers lld→mold→gold (Clang); off prefers mold→gold→lld
+# PERFORMANCE + non-Debug  → LTO_MODE auto (Clang GNU driver: ThinLTO; GCC/MSVC:
+# IPO) SUPPORT or Debug         → LTO off Linker default           → best
+# available: LTO on prefers lld→mold→gold (Clang); off prefers mold→gold→lld
 #
-# Modes: off | thin | full | ipo | auto
-# Linker: default | lld | mold | gold | lld-link
+# Modes: off | thin | full | ipo | auto Linker: default | lld | mold | gold |
+# lld-link
 #
-# Usage: include("${MEMORY_SOURCE_DIR}/Cmake/lto.cmake") → memory_lto_compute_default → cache *_LTO_MODE → add_library →
-#        memory_target_apply_lto → memory_find_linker
+# Usage: include("${MEMORY_SOURCE_DIR}/Cmake/lto.cmake") →
+# memory_lto_compute_default → cache *_LTO_MODE → add_library →
+# memory_target_apply_lto → memory_find_linker
 #
-# memory_print_lto_linker_summary(<PREFIX>)
-#   Prints LTO mode and linker choice (and auto→thin/ipo hint) for module summaries.
+# memory_print_lto_linker_summary(<PREFIX>) Prints LTO mode and linker choice
+# (and auto→thin/ipo hint) for module summaries.
 # =============================================================================
 include_guard(GLOBAL)
 include(CheckIPOSupported)
@@ -29,8 +30,8 @@ function(_memory_msvc_link out)
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
       if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         set(_v TRUE)
-      elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "" AND CMAKE_CXX_COMPILER MATCHES
-                                                                 "clang-cl"
+      elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL ""
+             AND CMAKE_CXX_COMPILER MATCHES "clang-cl"
       )
         set(_v TRUE)
       endif()
@@ -130,12 +131,17 @@ function(memory_target_apply_lto target prefix)
   endif()
 
   if(MEMORY_GPU_BACKEND STREQUAL "cuda")
-    # auto (the Release default) degrades to off; only an explicit request is an error.
+    # auto (the Release default) degrades to off; only an explicit request is an
+    # error.
     if(_m STREQUAL "auto")
-      message(STATUS "${target}: LTO off (auto mode; LTO is not supported with CUDA)")
+      message(
+        STATUS "${target}: LTO off (auto mode; LTO is not supported with CUDA)"
+      )
       return()
     endif()
-    message(FATAL_ERROR "LTO with CUDA is not supported; set ${prefix}_LTO_MODE=off")
+    message(
+      FATAL_ERROR "LTO with CUDA is not supported; set ${prefix}_LTO_MODE=off"
+    )
   endif()
   _memory_msvc_link(_msvc)
   if(_m STREQUAL "auto")
@@ -147,7 +153,8 @@ function(memory_target_apply_lto target prefix)
   endif()
 
   if(_m STREQUAL "thin")
-    # -flto=thin emits bitcode; default try_compile links with bfd and fails — use static lib probe.
+    # -flto=thin emits bitcode; default try_compile links with bfd and fails —
+    # use static lib probe.
     set(_save_try "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
     set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
     check_cxx_compiler_flag("-flto=thin" MEMORY_THIN_LTO_SUPPORTED)
@@ -156,7 +163,9 @@ function(memory_target_apply_lto target prefix)
     set(_flag "-flto=thin")
     if(NOT _ok AND _msvc)
       set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
-      check_cxx_compiler_flag("/clang:-flto=thin" MEMORY_CLANG_CL_THIN_LTO_SUPPORTED)
+      check_cxx_compiler_flag(
+        "/clang:-flto=thin" MEMORY_CLANG_CL_THIN_LTO_SUPPORTED
+      )
       set(_ok2 ${MEMORY_CLANG_CL_THIN_LTO_SUPPORTED})
       set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_save_try}")
       if(_ok2)
@@ -165,7 +174,9 @@ function(memory_target_apply_lto target prefix)
       endif()
     endif()
     if(_ok)
-      target_compile_options("${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${_flag}>")
+      target_compile_options(
+        "${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${_flag}>"
+      )
       target_link_options("${target}" ${_lto_link_scope} "${_flag}")
       set_property(TARGET "${target}" PROPERTY MEMORY_EFFECTIVE_LTO thin)
       message(STATUS "${target}: ThinLTO (${_flag})")
@@ -176,7 +187,9 @@ function(memory_target_apply_lto target prefix)
 
   if(_m STREQUAL "full")
     if(MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-      target_compile_options("${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/GL>")
+      target_compile_options(
+        "${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/GL>"
+      )
       target_link_options("${target}" ${_lto_link_scope} /LTCG)
       set_property(TARGET "${target}" PROPERTY MEMORY_EFFECTIVE_LTO full)
       message(STATUS "${target}: LTO (/GL /LTCG)")
@@ -188,7 +201,9 @@ function(memory_target_apply_lto target prefix)
     set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_save_try}")
     set(_fok ${MEMORY_FULL_LTO_SUPPORTED})
     if(_fok)
-      target_compile_options("${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-flto>")
+      target_compile_options(
+        "${target}" PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:-flto>"
+      )
       target_link_options("${target}" ${_lto_link_scope} -flto)
       set_property(TARGET "${target}" PROPERTY MEMORY_EFFECTIVE_LTO full)
       message(STATUS "${target}: LTO (-flto)")
@@ -200,10 +215,12 @@ function(memory_target_apply_lto target prefix)
   if(_m STREQUAL "ipo")
     check_ipo_supported(RESULT _iok OUTPUT _ierr LANGUAGES CXX)
     if(_iok)
-      set_target_properties("${target}" PROPERTIES INTERPROCEDURAL_OPTIMIZATION ON)
+      set_target_properties(
+        "${target}" PROPERTIES INTERPROCEDURAL_OPTIMIZATION ON
+      )
       set_property(TARGET "${target}" PROPERTY MEMORY_EFFECTIVE_LTO ipo)
-      if(_target_type STREQUAL "STATIC_LIBRARY" AND MSVC AND NOT CMAKE_CXX_COMPILER_ID MATCHES
-                                                             "Clang"
+      if(_target_type STREQUAL "STATIC_LIBRARY" AND MSVC
+         AND NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang"
       )
         target_link_options("${target}" INTERFACE /LTCG)
       elseif(_target_type STREQUAL "STATIC_LIBRARY")
@@ -231,14 +248,16 @@ function(_memory_apply_fuse target path)
         "For MSVC or clang-cl, select CMAKE_LINKER in a toolchain file and use MEMORY_LINKER_CHOICE=default."
     )
   endif()
-  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL
+                                               "GNU"
+  )
     get_filename_component(_b "${path}" NAME)
     string(REGEX REPLACE "\\.exe$" "" _s "${_b}")
     string(REPLACE "ld." "" _s "${_s}")
     if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-      # The absolute path of the multi-call `lld` driver is not a linker:
-      # Clang executes it and it exits with "Invoke ld.lld instead".
-      # `-fuse-ld=lld` makes Clang select ld.lld itself.
+      # The absolute path of the multi-call `lld` driver is not a linker: Clang
+      # executes it and it exits with "Invoke ld.lld instead". `-fuse-ld=lld`
+      # makes Clang select ld.lld itself.
       if(_s STREQUAL "lld")
         target_link_options("${target}" PRIVATE "-fuse-ld=lld")
       else()
@@ -252,7 +271,8 @@ function(_memory_apply_fuse target path)
   endif()
 endfunction()
 
-# Resolve linker: lto_on picks LLVM-friendly order for Clang; otherwise speed-first order.
+# Resolve linker: lto_on picks LLVM-friendly order for Clang; otherwise
+# speed-first order.
 function(_memory_pick_link linker_choice target lto_on)
   set(_path "")
   if(NOT linker_choice STREQUAL "default")
@@ -260,7 +280,10 @@ function(_memory_pick_link linker_choice target lto_on)
       # Search the ELF frontend before the multi-call `lld` driver.
       find_program(_e NAMES "ld.lld" "lld" "lld-link")
     else()
-      find_program(_e NAMES "${linker_choice}" "ld.${linker_choice}" "${linker_choice}-link")
+      find_program(
+        _e NAMES "${linker_choice}" "ld.${linker_choice}"
+                 "${linker_choice}-link"
+      )
     endif()
     if(_e)
       set(_path "${_e}")
@@ -314,7 +337,9 @@ function(_memory_pick_link linker_choice target lto_on)
   endif()
 
   if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL
+                                                "GNU"
+    )
       _memory_first_linker(_path ld.lld lld)
       if(_path)
         _memory_apply_fuse("${target}" "${_path}")

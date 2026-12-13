@@ -2,20 +2,20 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma NUMA
-# (Non-Uniform Memory Access) Configuration Module
+# XSigma NUMA (Non-Uniform Memory Access) Configuration Module
 
-# This module configures NUMA support for multi-socket systems. It enables memory-aware thread
-# scheduling and allocation on NUMA architectures. It is activated when MEMORY_ENABLE_NUMA=ON and is
-# owned by the Memory module.
+# This module configures NUMA support for multi-socket systems. It enables
+# memory-aware thread scheduling and allocation on NUMA architectures. It is
+# activated when MEMORY_ENABLE_NUMA=ON and is owned by the Memory module.
 
 cmake_minimum_required(VERSION 3.16)
 
 include_guard(GLOBAL)
 
-# NUMA Support Flag Controls whether NUMA (Non-Uniform Memory Access) support is enabled. When
-# enabled on Unix systems, provides memory-aware scheduling for multi-socket systems. Automatically
-# disabled on non-Unix platforms (Windows, macOS).
+# NUMA Support Flag Controls whether NUMA (Non-Uniform Memory Access) support is
+# enabled. When enabled on Unix systems, provides memory-aware scheduling for
+# multi-socket systems. Automatically disabled on non-Unix platforms (Windows,
+# macOS).
 option(MEMORY_ENABLE_NUMA "Enable numa node" OFF)
 mark_as_advanced(MEMORY_ENABLE_NUMA)
 
@@ -25,7 +25,10 @@ if(NOT MEMORY_ENABLE_NUMA)
 endif()
 
 if(NOT UNIX)
-  message(STATUS "NUMA support is not available on this platform - disabling MEMORY_ENABLE_NUMA")
+  message(
+    STATUS
+      "NUMA support is not available on this platform - disabling MEMORY_ENABLE_NUMA"
+  )
   set(MEMORY_ENABLE_NUMA OFF CACHE BOOL "Enable numa node" FORCE)
   return()
 endif()
@@ -35,7 +38,10 @@ endif()
 # define xsigma_lto_compute_default.
 include("${CMAKE_CURRENT_LIST_DIR}/FindNuma.cmake")
 if(NOT NUMA_FOUND)
-  message(WARNING "NUMA library not found. Suppress this warning with -DMEMORY_ENABLE_NUMA=OFF")
+  message(
+    WARNING
+      "NUMA library not found. Suppress this warning with -DMEMORY_ENABLE_NUMA=OFF"
+  )
   set(MEMORY_ENABLE_NUMA OFF CACHE BOOL "Enable numa node" FORCE)
   return()
 endif()

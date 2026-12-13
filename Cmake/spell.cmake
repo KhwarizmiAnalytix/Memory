@@ -2,19 +2,16 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma Spell
-# Checking Configuration Module
+# XSigma Spell Checking Configuration Module
 
-# This module configures codespell as a check-only build step. Misspellings fail the
-# build; sources are never rewritten. ThirdParty trees are skipped.
+# This module configures codespell as a check-only build step. Misspellings fail
+# the build; sources are never rewritten. ThirdParty trees are skipped.
 #
 # Usage in each module's CMakeLists.txt:
 #
 # option(XXX_ENABLE_SPELL "Enable spell checking for XXX" OFF)
-# mark_as_advanced(XXX_ENABLE_SPELL)
-# if(XXX_ENABLE_SPELL)
-#   include("${MEMORY_SOURCE_DIR}/Cmake/spell.cmake")
-# endif()
+# mark_as_advanced(XXX_ENABLE_SPELL) if(XXX_ENABLE_SPELL)
+# include("${MEMORY_SOURCE_DIR}/Cmake/spell.cmake") endif()
 
 # Skip spell checking for third-party libraries
 get_filename_component(_spell_dir_name "${MEMORY_SOURCE_DIR}" NAME)
@@ -56,9 +53,13 @@ else()
   message(STATUS "Found codespell: ${CODESPELL_EXECUTABLE}")
 
   set(_spell_args)
-  set(_spell_ignore_file "${MEMORY_SOURCE_DIR}/Scripts/suppressions/spell_suppressions.txt")
+  set(_spell_ignore_file
+      "${MEMORY_SOURCE_DIR}/Scripts/suppressions/spell_suppressions.txt"
+  )
   if(NOT EXISTS "${_spell_ignore_file}")
-    message(FATAL_ERROR "Spell suppression file not found: ${_spell_ignore_file}")
+    message(
+      FATAL_ERROR "Spell suppression file not found: ${_spell_ignore_file}"
+    )
   endif()
   list(APPEND _spell_args "--ignore-words=${_spell_ignore_file}")
   message(STATUS "Using spell suppression file: ${_spell_ignore_file}")
@@ -70,9 +71,9 @@ else()
   # Also skip generated Python tool caches (.mypy_cache, __pycache__,
   # .pytest_cache, .ruff_cache): any local run of mypy/pytest/ruff against
   # Scripts/ repopulates these at the repo root, and their JSON/pickle data
-  # routinely trips codespell on tokens that are not misspellings in any
-  # source file (e.g. "asend", "NotIn") — a build-breaking false positive
-  # unrelated to anything this repository's own code or docs contain.
+  # routinely trips codespell on tokens that are not misspellings in any source
+  # file (e.g. "asend", "NotIn") — a build-breaking false positive unrelated to
+  # anything this repository's own code or docs contain.
   set(_spell_skip
       ".git,.augment,.github,.vscode,build,Build,build_*,build-*,.venv*,venv*,bazel-*,Cmake,ThirdParty,third_party,3rdparty,*ThirdParty*,*third_party*,*3rdparty*,.mypy_cache,__pycache__,.pytest_cache,.ruff_cache,*.mypy_cache*,*__pycache__*,*.pytest_cache*,*.ruff_cache*"
   )
@@ -103,7 +104,8 @@ else()
   )
 
   message(
-    STATUS "${_spell_dir_name}_ENABLE_SPELL is ON: codespell is check-only (no --write-changes)"
+    STATUS
+      "${_spell_dir_name}_ENABLE_SPELL is ON: codespell is check-only (no --write-changes)"
   )
 endif()
 

@@ -243,9 +243,8 @@ MEMORYTEST(MemoryPortTest, MimallocStatsAvailability)
     EXPECT_GT(info.peak_rss, 0U);
 
     LOGGING_LOG_INFO("mimalloc statistics supported: has_stats()=true");
-    LOGGING_LOG_INFO(
-        "mimalloc process_info: elapsed_msecs={} user_msecs={} system_msecs={} "
-        "current_rss={} peak_rss={} current_commit={} peak_commit={} page_faults={}",
+    LOGGING_LOG_INFO("mimalloc process_info: elapsed_msecs={} user_msecs={} system_msecs={} "
+                     "current_rss={} peak_rss={} current_commit={} peak_commit={} page_faults={}",
         info.elapsed_msecs,
         info.user_msecs,
         info.system_msecs,
@@ -289,7 +288,7 @@ MEMORYTEST(MemoryPortTest, SmallAlignmentFastPathKeepsTheAlignmentContract)
         // Sizes that are and are not multiples of the alignment: only the former may
         // take the unaligned entry point, and both must come back aligned.
         for (std::size_t size :
-             {std::size_t{1}, std::size_t{16}, std::size_t{24}, std::size_t{4096}})
+            {std::size_t{1}, std::size_t{16}, std::size_t{24}, std::size_t{4096}})
         {
             void* ptr = cpu::memory_allocator::allocate(size, alignment);
             ASSERT_NE(nullptr, ptr);

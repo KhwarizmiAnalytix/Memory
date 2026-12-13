@@ -29,19 +29,17 @@ namespace memory::gpu
  * @param device_type Raw profiler::device_enum value (CPU=0, CUDA=1, HIP=2,
  *        PrivateUse1=3).
  */
-MEMORY_FORCE_INLINE void report_caching_allocator_event(
-    void*   ptr,
-    int64_t alloc_size,
-    size_t  total_allocated,
-    size_t  total_reserved,
-    int     device_index,
-    int16_t device_type)
+MEMORY_FORCE_INLINE void report_caching_allocator_event(void* ptr,
+    int64_t                                                   alloc_size,
+    size_t                                                    total_allocated,
+    size_t                                                    total_reserved,
+    int                                                       device_index,
+    int16_t                                                   device_type)
 {
     if MEMORY_UNLIKELY (detail::profiling_gate::active(
                             [] { return profiler::memory_profiling_active(); }))
     {
-        profiler::report_memory_usage(
-            ptr,
+        profiler::report_memory_usage(ptr,
             alloc_size,
             total_allocated,
             total_reserved,
@@ -53,17 +51,15 @@ MEMORY_FORCE_INLINE void report_caching_allocator_event(
 /**
  * @brief Reports a caching-allocator OOM (`c10::reportOutOfMemoryToProfiler`).
  */
-MEMORY_FORCE_INLINE void report_caching_allocator_oom(
-    int64_t alloc_size,
-    size_t  total_allocated,
-    size_t  total_reserved,
-    int     device_index,
-    int16_t device_type)
+MEMORY_FORCE_INLINE void report_caching_allocator_oom(int64_t alloc_size,
+    size_t                                                    total_allocated,
+    size_t                                                    total_reserved,
+    int                                                       device_index,
+    int16_t                                                   device_type)
 {
     if MEMORY_UNLIKELY (profiler::memory_profiling_active())
     {
-        profiler::report_out_of_memory(
-            alloc_size,
+        profiler::report_out_of_memory(alloc_size,
             total_allocated,
             total_reserved,
             device_type,
@@ -76,12 +72,11 @@ MEMORY_FORCE_INLINE void report_caching_allocator_oom(
  * `report_caching_allocator_event`. Production allocators report the known
  * block size instead of scanning pools.
  */
-MEMORY_API void report_caching_allocator_delta(
-    void*                      ptr,
-    const unified_cache_stats& before,
-    const unified_cache_stats& after,
-    int                        device_index,
-    int16_t                    device_type);
+MEMORY_API void report_caching_allocator_delta(void* ptr,
+    const unified_cache_stats&                       before,
+    const unified_cache_stats&                       after,
+    int                                              device_index,
+    int16_t                                          device_type);
 
 }  // namespace memory::gpu
 

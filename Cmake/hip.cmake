@@ -2,20 +2,22 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
 # =============================================================================
-# XSigma HIP
-# (Heterogeneous-compute Interface for Portability) Configuration Module
+# XSigma HIP (Heterogeneous-compute Interface for Portability) Configuration
+# Module
 
-# This module configures HIP for AMD GPU acceleration and ROCm support. It manages HIP toolkit
-# detection, architecture configuration, and GPU compilation.
+# This module configures HIP for AMD GPU acceleration and ROCm support. It
+# manages HIP toolkit detection, architecture configuration, and GPU
+# compilation.
 
 # Include guard to prevent multiple inclusions
 include_guard(GLOBAL)
 
-# HIP/ROCm is a Unix (Linux) technology: the ROCm toolkit and hipcc are not distributed or
-# validated for Windows in this project. Fail fast with a clear message instead of silently
-# attempting find_package(hip)/enable_language(HIP), which — even if a Windows HIP SDK happens
-# to be on PATH — has never been built or tested here and uses a different compiler front end
-# than the flags below assume. Use MEMORY_GPU_BACKEND=cuda on Windows instead.
+# HIP/ROCm is a Unix (Linux) technology: the ROCm toolkit and hipcc are not
+# distributed or validated for Windows in this project. Fail fast with a clear
+# message instead of silently attempting find_package(hip)/enable_language(HIP),
+# which — even if a Windows HIP SDK happens to be on PATH — has never been built
+# or tested here and uses a different compiler front end than the flags below
+# assume. Use MEMORY_GPU_BACKEND=cuda on Windows instead.
 if(WIN32)
   message(
     FATAL_ERROR
@@ -26,7 +28,10 @@ endif()
 
 # HIP requires CMake 3.21 or later for proper support
 if(CMAKE_VERSION VERSION_LESS "3.21")
-  message(FATAL_ERROR "HIP support requires CMake 3.21 or later. Found: ${CMAKE_VERSION}")
+  message(
+    FATAL_ERROR
+      "HIP support requires CMake 3.21 or later. Found: ${CMAKE_VERSION}"
+  )
 endif()
 
 # /opt/rocm is not a CMake default prefix; HIP_PATH=/usr (dirname of the
@@ -38,7 +43,10 @@ memory_setup_rocm_prefix()
 find_package(hip REQUIRED)
 
 if(NOT hip_FOUND)
-  message(FATAL_ERROR "HIP not found. Please install ROCm/HIP and ensure it's in your PATH.")
+  message(
+    FATAL_ERROR
+      "HIP not found. Please install ROCm/HIP and ensure it's in your PATH."
+  )
 endif()
 
 # Enable HIP language support
@@ -63,7 +71,9 @@ if(NOT DEFINED CMAKE_HIP_ARCHITECTURES)
 endif()
 
 # GPU Architecture options for AMD GPUs
-set(PROJECT_HIP_ARCH_OPTIONS "native" CACHE STRING "Which AMD GPU Architecture(s) to compile for")
+set(PROJECT_HIP_ARCH_OPTIONS "native"
+    CACHE STRING "Which AMD GPU Architecture(s) to compile for"
+)
 set_property(
   CACHE PROJECT_HIP_ARCH_OPTIONS
   PROPERTY STRINGS
@@ -100,10 +110,10 @@ elseif(PROJECT_HIP_ARCH_OPTIONS STREQUAL "none")
   # Don't set any architectures, let parent project handle it
 endif()
 
-# Set up HIP libraries using modern imported targets
-# Host runtime only on the PUBLIC interface. hip::device injects `-x hip
-# --offload-arch=...` into every consumer TU; leaking it PUBLIC compiles host
-# SIMD tests (TestSimdUtility.cpp) as device code.
+# Set up HIP libraries using modern imported targets Host runtime only on the
+# PUBLIC interface. hip::device injects `-x hip --offload-arch=...` into every
+# consumer TU; leaking it PUBLIC compiles host SIMD tests (TestSimdUtility.cpp)
+# as device code.
 set(PROJECT_HIP_LIBRARIES hip::host)
 
 # Add HIP libraries to the dependency list
@@ -112,11 +122,11 @@ list(APPEND PROJECT_DEPENDENCY_LIBS ${PROJECT_HIP_LIBRARIES})
 # Add include directories
 include_directories(SYSTEM "${HIP_INCLUDE_DIRS}")
 
-# Add common HIP flags.
-# NOTE: --expt-extended-lambda is an nvcc-only flag and was previously copy-pasted here from
-# cuda.cmake; hipcc (Clang-based) does not recognize it and errors out — do not re-add it (see
-# Docs/CUDA_HIP_REMEDIATION_PLAN.md, D4). HIP is Unix-only in this project (see the WIN32 guard
-# above), so no MSVC branch is needed here.
+# Add common HIP flags. NOTE: --expt-extended-lambda is an nvcc-only flag and
+# was previously copy-pasted here from cuda.cmake; hipcc (Clang-based) does not
+# recognize it and errors out — do not re-add it (see
+# Docs/CUDA_HIP_REMEDIATION_PLAN.md, D4). HIP is Unix-only in this project (see
+# the WIN32 guard above), so no MSVC branch is needed here.
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   string(APPEND CMAKE_HIP_FLAGS " -g")
 else()

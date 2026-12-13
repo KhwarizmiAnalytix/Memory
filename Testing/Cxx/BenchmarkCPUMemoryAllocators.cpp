@@ -118,8 +118,7 @@ struct memory_interface_api
 // Workloads
 // =============================================================================
 
-template <typename Backend>
-void benchmark_simple_allocation(benchmark::State& state)
+template <typename Backend> void benchmark_simple_allocation(benchmark::State& state)
 {
     const std::size_t size = static_cast<std::size_t>(state.range(0));
 
@@ -138,8 +137,7 @@ void benchmark_simple_allocation(benchmark::State& state)
     state.SetItemsProcessed(static_cast<int64_t>(state.iterations()));
 }
 
-template <typename Backend>
-void benchmark_batch_allocation(benchmark::State& state)
+template <typename Backend> void benchmark_batch_allocation(benchmark::State& state)
 {
     const std::size_t batch_size      = static_cast<std::size_t>(state.range(0));
     const std::size_t allocation_size = static_cast<std::size_t>(state.range(1));
@@ -173,8 +171,7 @@ void benchmark_batch_allocation(benchmark::State& state)
     state.SetItemsProcessed(static_cast<int64_t>(state.iterations() * batch_size));
 }
 
-template <typename Backend>
-void benchmark_mixed_sizes(benchmark::State& state)
+template <typename Backend> void benchmark_mixed_sizes(benchmark::State& state)
 {
     const std::size_t num_allocations = static_cast<std::size_t>(state.range(0));
 
@@ -224,8 +221,7 @@ void benchmark_mixed_sizes(benchmark::State& state)
     state.SetItemsProcessed(static_cast<int64_t>(state.iterations() * num_allocations));
 }
 
-template <typename Backend>
-void benchmark_aligned_allocation(benchmark::State& state)
+template <typename Backend> void benchmark_aligned_allocation(benchmark::State& state)
 {
     const std::size_t size      = 1024;
     const std::size_t alignment = static_cast<std::size_t>(state.range(0));
@@ -245,8 +241,7 @@ void benchmark_aligned_allocation(benchmark::State& state)
     state.SetItemsProcessed(static_cast<int64_t>(state.iterations()));
 }
 
-template <typename Backend>
-void benchmark_fragmentation_pattern(benchmark::State& state)
+template <typename Backend> void benchmark_fragmentation_pattern(benchmark::State& state)
 {
     const std::size_t num_allocations = static_cast<std::size_t>(state.range(0));
 
@@ -365,16 +360,14 @@ void register_allocator_benchmarks()
         ->Range(64, 1 << 20)
         ->Unit(benchmark::kMicrosecond);
 
-    benchmark::RegisterBenchmark(
-        "benchmark_simple_allocation<aligned_malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_simple_allocation<aligned_malloc_backend>",
         benchmark_simple_allocation<aligned_malloc_backend>)
         ->Name("BM_StandardAligned_SimpleAllocation")
         ->Range(64, 1 << 20)
         ->Unit(benchmark::kMicrosecond);
 
 #if MEMORY_HAS_MIMALLOC
-    benchmark::RegisterBenchmark(
-        "benchmark_simple_allocation<mimalloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_simple_allocation<mimalloc_backend>",
         benchmark_simple_allocation<mimalloc_backend>)
         ->Name("BM_Mimalloc_SimpleAllocation")
         ->Range(64, 1 << 20)
@@ -389,8 +382,7 @@ void register_allocator_benchmarks()
         ->Unit(benchmark::kMicrosecond);
 #endif
 
-    benchmark::RegisterBenchmark(
-        "benchmark_simple_allocation<memory_interface_api>",
+    benchmark::RegisterBenchmark("benchmark_simple_allocation<memory_interface_api>",
         benchmark_simple_allocation<memory_interface_api>)
         ->Name("BM_InterfaceApi_SimpleAllocation")
         ->Range(64, 1 << 20)
@@ -410,15 +402,13 @@ void register_allocator_benchmarks()
         "benchmark_batch_allocation<malloc_backend>", benchmark_batch_allocation<malloc_backend>)
         ->Name("BM_Malloc_BatchAllocation") MEMORY_BENCH_BATCH_ARGS->Unit(benchmark::kMicrosecond);
 
-    benchmark::RegisterBenchmark(
-        "benchmark_batch_allocation<aligned_malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_batch_allocation<aligned_malloc_backend>",
         benchmark_batch_allocation<aligned_malloc_backend>)
         ->Name("BM_StandardAligned_BatchAllocation")
             MEMORY_BENCH_BATCH_ARGS->Unit(benchmark::kMicrosecond);
 
 #if MEMORY_HAS_MIMALLOC
-    benchmark::RegisterBenchmark(
-        "benchmark_batch_allocation<mimalloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_batch_allocation<mimalloc_backend>",
         benchmark_batch_allocation<mimalloc_backend>)
         ->Name("BM_Mimalloc_BatchAllocation")
             MEMORY_BENCH_BATCH_ARGS->Unit(benchmark::kMicrosecond);
@@ -430,8 +420,7 @@ void register_allocator_benchmarks()
         ->Name("BM_TBB_BatchAllocation") MEMORY_BENCH_BATCH_ARGS->Unit(benchmark::kMicrosecond);
 #endif
 
-    benchmark::RegisterBenchmark(
-        "benchmark_batch_allocation<memory_interface_api>",
+    benchmark::RegisterBenchmark("benchmark_batch_allocation<memory_interface_api>",
         benchmark_batch_allocation<memory_interface_api>)
         ->Name("BM_InterfaceApi_BatchAllocation")
             MEMORY_BENCH_BATCH_ARGS->Unit(benchmark::kMicrosecond);
@@ -449,8 +438,7 @@ void register_allocator_benchmarks()
         "benchmark_mixed_sizes<malloc_backend>", benchmark_mixed_sizes<malloc_backend>)
         ->Name("BM_Malloc_MixedSizes") MEMORY_BENCH_MIXED_ARGS->Unit(benchmark::kMicrosecond);
 
-    benchmark::RegisterBenchmark(
-        "benchmark_mixed_sizes<aligned_malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_mixed_sizes<aligned_malloc_backend>",
         benchmark_mixed_sizes<aligned_malloc_backend>)
         ->Name("BM_StandardAligned_MixedSizes")
             MEMORY_BENCH_MIXED_ARGS->Unit(benchmark::kMicrosecond);
@@ -478,15 +466,13 @@ void register_allocator_benchmarks()
 
 #define MEMORY_BENCH_ALIGN_ARGS ->Arg(16)->Arg(32)->Arg(64)->Arg(128)->Arg(256)->Arg(512)
 
-    benchmark::RegisterBenchmark(
-        "benchmark_aligned_allocation<aligned_malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_aligned_allocation<aligned_malloc_backend>",
         benchmark_aligned_allocation<aligned_malloc_backend>)
         ->Name("BM_StandardAligned_AlignedAllocation")
             MEMORY_BENCH_ALIGN_ARGS->Unit(benchmark::kMicrosecond);
 
 #if MEMORY_HAS_MIMALLOC
-    benchmark::RegisterBenchmark(
-        "benchmark_aligned_allocation<mimalloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_aligned_allocation<mimalloc_backend>",
         benchmark_aligned_allocation<mimalloc_backend>)
         ->Name("BM_Mimalloc_AlignedAllocation")
             MEMORY_BENCH_ALIGN_ARGS->Unit(benchmark::kMicrosecond);
@@ -504,33 +490,28 @@ void register_allocator_benchmarks()
 
 #define MEMORY_BENCH_FRAG_ARGS ->Arg(1000)->Arg(5000)
 
-    benchmark::RegisterBenchmark(
-        "benchmark_fragmentation_pattern<malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_fragmentation_pattern<malloc_backend>",
         benchmark_fragmentation_pattern<malloc_backend>)
         ->Name("BM_Malloc_Fragmentation") MEMORY_BENCH_FRAG_ARGS->Unit(benchmark::kMicrosecond);
 
-    benchmark::RegisterBenchmark(
-        "benchmark_fragmentation_pattern<aligned_malloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_fragmentation_pattern<aligned_malloc_backend>",
         benchmark_fragmentation_pattern<aligned_malloc_backend>)
         ->Name("BM_StandardAligned_Fragmentation")
             MEMORY_BENCH_FRAG_ARGS->Unit(benchmark::kMicrosecond);
 
 #if MEMORY_HAS_MIMALLOC
-    benchmark::RegisterBenchmark(
-        "benchmark_fragmentation_pattern<mimalloc_backend>",
+    benchmark::RegisterBenchmark("benchmark_fragmentation_pattern<mimalloc_backend>",
         benchmark_fragmentation_pattern<mimalloc_backend>)
         ->Name("BM_Mimalloc_Fragmentation") MEMORY_BENCH_FRAG_ARGS->Unit(benchmark::kMicrosecond);
 #endif
 
 #if MEMORY_HAS_TBB
-    benchmark::RegisterBenchmark(
-        "benchmark_fragmentation_pattern<tbb_backend>",
+    benchmark::RegisterBenchmark("benchmark_fragmentation_pattern<tbb_backend>",
         benchmark_fragmentation_pattern<tbb_backend>)
         ->Name("BM_TBB_Fragmentation") MEMORY_BENCH_FRAG_ARGS->Unit(benchmark::kMicrosecond);
 #endif
 
-    benchmark::RegisterBenchmark(
-        "benchmark_fragmentation_pattern<memory_interface_api>",
+    benchmark::RegisterBenchmark("benchmark_fragmentation_pattern<memory_interface_api>",
         benchmark_fragmentation_pattern<memory_interface_api>)
         ->Name("BM_InterfaceApi_Fragmentation")
             MEMORY_BENCH_FRAG_ARGS->Unit(benchmark::kMicrosecond);

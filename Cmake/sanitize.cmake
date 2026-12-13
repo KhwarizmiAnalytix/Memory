@@ -9,7 +9,9 @@ function(memory_configure_sanitizer target prefix)
   endif()
   set(_types "${${prefix}_SANITIZER_TYPE}")
   if(NOT _types)
-    message(FATAL_ERROR "${prefix}_SANITIZER_TYPE must name at least one sanitizer")
+    message(
+      FATAL_ERROR "${prefix}_SANITIZER_TYPE must name at least one sanitizer"
+    )
   endif()
   string(REPLACE "," ";" _type_list "${_types}")
   foreach(_type IN LISTS _type_list)
@@ -30,7 +32,8 @@ function(memory_configure_sanitizer target prefix)
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     configure_file(
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../Scripts/suppressions/sanitizer_ignore.txt.in"
-      "${MEMORY_BINARY_DIR}/sanitizer_ignore.txt" @ONLY
+      "${MEMORY_BINARY_DIR}/sanitizer_ignore.txt"
+      @ONLY
     )
     target_compile_options(
       ${target}
@@ -39,17 +42,19 @@ function(memory_configure_sanitizer target prefix)
     )
   endif()
   target_link_options(${target} PUBLIC "-fsanitize=${_types}")
-  if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND "address" IN_LIST _type_list)
+  if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND "address" IN_LIST
+                                                          _type_list
+  )
     # MSVC STL annotations must agree with uninstrumented dependencies
-    # (including installed Logging, GoogleTest, and Google Benchmark).
-    # Keep ordinary ASan checks while disabling optional container annotations
-    # in this target and every consumer of its STL types.
+    # (including installed Logging, GoogleTest, and Google Benchmark). Keep
+    # ordinary ASan checks while disabling optional container annotations in
+    # this target and every consumer of its STL types.
     target_compile_definitions(
       ${target} PUBLIC _DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION
     )
-    # CMake expresses the dynamic CRT with -D_DLL/--dependent-lib for the
-    # GNU driver. Clang's ASan linker selection only recognizes /MD, so
-    # explicitly use the DLL runtime for the library and its consumers.
+    # CMake expresses the dynamic CRT with -D_DLL/--dependent-lib for the GNU
+    # driver. Clang's ASan linker selection only recognizes /MD, so explicitly
+    # use the DLL runtime for the library and its consumers.
     target_link_options(${target} PUBLIC -shared-libasan)
   endif()
 endfunction()

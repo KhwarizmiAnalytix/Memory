@@ -422,10 +422,9 @@ TEST_F(CopyTokenTest, RetainedCopyValidatesExtentAndSupportsSlices)
     auto stream = reinterpret_cast<void*>(6);
     fake_runtime::set_stream_ready(stream, true);
     execution_context ctx;
-    ctx.dev.type = device_enum::CUDA;
-    ctx.stream   = stream;
-    auto source  = allocator<T>::allocate_adopted(
-        new T[6]{1, 2, 3, 4, 5, 6},
+    ctx.dev.type     = device_enum::CUDA;
+    ctx.stream       = stream;
+    auto source      = allocator<T>::allocate_adopted(new T[6]{1, 2, 3, 4, 5, 6},
         6,
         ctx,
         [](T* ptr, size_t, execution_context const&) { delete[] ptr; });
@@ -460,8 +459,7 @@ TEST_F(CopyTokenTest, RetainedCopySurvivesTokenDiscardUntilEventCompletes)
 
     int releases = 0;
     {
-        auto source = allocator<T>::allocate_adopted(
-            new T[2]{8, 9},
+        auto source      = allocator<T>::allocate_adopted(new T[2]{8, 9},
             2,
             ctx,
             [&releases](T* ptr, size_t, execution_context const&)
@@ -469,8 +467,7 @@ TEST_F(CopyTokenTest, RetainedCopySurvivesTokenDiscardUntilEventCompletes)
                 ++releases;
                 delete[] ptr;
             });
-        auto destination = allocator<T>::allocate_adopted(
-            new T[2]{},
+        auto destination = allocator<T>::allocate_adopted(new T[2]{},
             2,
             ctx,
             [&releases](T* ptr, size_t, execution_context const&)
@@ -506,8 +503,7 @@ TEST_F(CopyTokenTest, FailedRetainedCopyIsQuarantined)
 
     int releases = 0;
     {
-        auto source = allocator<T>::allocate_adopted(
-            new T[1]{8},
+        auto source      = allocator<T>::allocate_adopted(new T[1]{8},
             1,
             ctx,
             [&releases](T* ptr, size_t, execution_context const&)
@@ -515,8 +511,7 @@ TEST_F(CopyTokenTest, FailedRetainedCopyIsQuarantined)
                 ++releases;
                 delete[] ptr;
             });
-        auto destination = allocator<T>::allocate_adopted(
-            new T[1]{},
+        auto destination = allocator<T>::allocate_adopted(new T[1]{},
             1,
             ctx,
             [&releases](T* ptr, size_t, execution_context const&)
@@ -841,13 +836,12 @@ protected:
 // The shim targets do not link the real cache registry, so the stream-tracking
 // copy_async (which calls record_stream) cannot be used here; validation and
 // failure behavior is identical for the untracked variant.
-static copy_token copy_async_untracked(
-    float const* from,
-    size_t       n,
-    float*       to,
-    void*        stream,
-    device_enum  from_type,
-    device_enum  to_type)
+static copy_token copy_async_untracked(float const* from,
+    size_t                                          n,
+    float*                                          to,
+    void*                                           stream,
+    device_enum                                     from_type,
+    device_enum                                     to_type)
 {
     return allocator<float>::copy_async_impl<false>(
         from, n, to, stream, from_type, to_type, 0, 0, {}, false);
@@ -859,24 +853,19 @@ TEST_F(CopyFailureTest, ValidationRejectsBeforeAnyWorkOrAdmission)
     float src[4] = {};
     float dst[4] = {};
 
-    EXPECT_THROW(
-        copy_async_untracked(nullptr, 4, dst, stream, device_enum::CPU, device_enum::CUDA),
+    EXPECT_THROW(copy_async_untracked(nullptr, 4, dst, stream, device_enum::CPU, device_enum::CUDA),
         std::invalid_argument);
-    EXPECT_THROW(
-        copy_async_untracked(src, 4, nullptr, stream, device_enum::CPU, device_enum::CUDA),
+    EXPECT_THROW(copy_async_untracked(src, 4, nullptr, stream, device_enum::CPU, device_enum::CUDA),
         std::invalid_argument);
-    EXPECT_THROW(
-        copy_async_untracked(
-            src,
-            std::numeric_limits<size_t>::max() / 2,
-            dst,
-            stream,
-            device_enum::CPU,
-            device_enum::CUDA),
+    EXPECT_THROW(copy_async_untracked(src,
+                     std::numeric_limits<size_t>::max() / 2,
+                     dst,
+                     stream,
+                     device_enum::CPU,
+                     device_enum::CUDA),
         std::overflow_error);
     // METAL is not the compiled backend in this build.
-    EXPECT_THROW(
-        copy_async_untracked(src, 4, dst, stream, device_enum::CPU, device_enum::METAL),
+    EXPECT_THROW(copy_async_untracked(src, 4, dst, stream, device_enum::CPU, device_enum::METAL),
         std::invalid_argument);
 
     EXPECT_EQ(0, fake_runtime::event_creates);
@@ -902,8 +891,7 @@ TEST_F(CopyFailureTest, EventCreationFailureSubmitsNothingAndRestoresAdmissionOn
     retained_pair pair(&releases, stream);
 
     fake_runtime::fail_event_create = true;
-    EXPECT_THROW(
-        allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+    EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
         std::runtime_error);
     fake_runtime::fail_event_create = false;
 
@@ -937,8 +925,7 @@ TEST_F(CopyFailureTest, SetupFailureAfterAdmissionCancelsReservationWithoutWaiti
     // the submission guard fails to switch (3) before any driver copy is issued.
     fake_runtime::current_device          = 1;
     fake_runtime::fail_set_device_on_call = 3;
-    EXPECT_THROW(
-        allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+    EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
         std::runtime_error);
     fake_runtime::fail_set_device_on_call = 0;
 
@@ -964,8 +951,7 @@ TEST_F(CopyFailureTest, EventRecordFailureWithIdleStreamIsProvenSafeAndRolledBac
     retained_pair pair(&releases, stream);
 
     fake_runtime::fail_event_record = true;
-    EXPECT_THROW(
-        allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+    EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
         std::runtime_error);
     fake_runtime::fail_event_record = false;
 
@@ -984,8 +970,7 @@ TEST_F(CopyFailureTest, EventRecordFailureWithUnprovenStreamQuarantinesAndRetain
     {
         retained_pair pair(&releases, stream);
         fake_runtime::fail_event_record = true;
-        EXPECT_THROW(
-            allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+        EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
             std::runtime_error);
         fake_runtime::fail_event_record = false;
 
@@ -1010,8 +995,7 @@ TEST_F(CopyFailureTest, SubmissionErrorIsProvenOrQuarantinedNeverInferredFromThe
         fake_runtime::set_stream_ready(stream, true);
         retained_pair pair(&releases, stream);
         fake_runtime::fail_memcpy = true;
-        EXPECT_THROW(
-            allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+        EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
             std::runtime_error);
         fake_runtime::fail_memcpy = false;
         EXPECT_EQ(0U, service().pending_count());
@@ -1023,8 +1007,7 @@ TEST_F(CopyFailureTest, SubmissionErrorIsProvenOrQuarantinedNeverInferredFromThe
         fake_runtime::set_stream_error(stream);
         retained_pair pair(&releases, stream);
         fake_runtime::fail_memcpy = true;
-        EXPECT_THROW(
-            allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
+        EXPECT_THROW(allocator<float>::copy_async_retained(pair.source, pair.destination, stream),
             std::runtime_error);
         fake_runtime::fail_memcpy = false;
         EXPECT_EQ(failed_before_ + 1, service().failed_count());
@@ -1205,8 +1188,7 @@ TEST_F(CopyFailureTest, QuarantineBudgetRefusesAdmissionButNeverDropsAnOwner)
 
     service().set_max_quarantined(1);  // at the limit: admission is refused
     int const copies = fake_runtime::copies;
-    EXPECT_THROW(
-        allocator<float>::copy_async_retained(b.source, b.destination, bad, false),
+    EXPECT_THROW(allocator<float>::copy_async_retained(b.source, b.destination, bad, false),
         std::runtime_error);
     EXPECT_EQ(copies, fake_runtime::copies);
     EXPECT_EQ(1U, service().failed_count());
@@ -1308,8 +1290,7 @@ TEST_F(CopyFailureTest, LifetimeHoldsPageableHostAndAdoptedDeviceEndpointsUntilC
     int host_releases   = 0;
     int device_releases = 0;
     {
-        auto src = allocator<float>::allocate_adopted(
-            new float[3]{4, 5, 6},
+        auto src = allocator<float>::allocate_adopted(new float[3]{4, 5, 6},
             3,
             execution_context::cpu(),
             [&](float* p, size_t, execution_context const&)
@@ -1317,8 +1298,7 @@ TEST_F(CopyFailureTest, LifetimeHoldsPageableHostAndAdoptedDeviceEndpointsUntilC
                 ++host_releases;
                 delete[] p;
             });
-        auto dst = allocator<float>::allocate_adopted(
-            new float[3]{},
+        auto dst = allocator<float>::allocate_adopted(new float[3]{},
             3,
             cuda_ctx_on(stream),
             [&](float* p, size_t, execution_context const&)
@@ -1539,11 +1519,9 @@ TEST_F(CopyTokenTest, AmbiguousNullStreamIsRejectedBeforeAnySubmission)
         EXPECT_THROW(
             allocator<float>::copy_async(src, 4, dst, nullptr, device_enum::CPU, device_enum::CUDA),
             std::invalid_argument);
-        EXPECT_THROW(
-            allocator<float>::copy_sync(src, 4, dst, device_enum::CPU, device_enum::CUDA),
+        EXPECT_THROW(allocator<float>::copy_sync(src, 4, dst, device_enum::CPU, device_enum::CUDA),
             std::invalid_argument);
-        EXPECT_THROW(
-            allocator<float>::record_stream(dst, device_enum::CUDA, 0, nullptr),
+        EXPECT_THROW(allocator<float>::record_stream(dst, device_enum::CUDA, 0, nullptr),
             std::invalid_argument);
         EXPECT_EQ(fake_runtime::copies, 0);
         EXPECT_EQ(fake_runtime::event_creates, 0) << "rejected before any reservation";
@@ -1570,16 +1548,14 @@ TEST_F(CopyTokenTest, StreamHandleValidationMatrix)
     {
         library_mode_guard const library(default_stream_mode::legacy);
         EXPECT_NO_THROW(validate_stream_handle(nullptr, default_stream_mode::legacy));
-        EXPECT_THROW(
-            validate_stream_handle(nullptr, default_stream_mode::per_thread),
+        EXPECT_THROW(validate_stream_handle(nullptr, default_stream_mode::per_thread),
             std::invalid_argument);
         EXPECT_NO_THROW(validate_stream_handle(explicit_stream, default_stream_mode::per_thread));
     }
     {
         library_mode_guard const library(default_stream_mode::per_thread);
         // Agreeing is not enough: one cache identity cannot name every thread's stream.
-        EXPECT_THROW(
-            validate_stream_handle(nullptr, default_stream_mode::per_thread),
+        EXPECT_THROW(validate_stream_handle(nullptr, default_stream_mode::per_thread),
             std::invalid_argument);
         EXPECT_THROW(
             validate_stream_handle(nullptr, default_stream_mode::legacy), std::invalid_argument);
@@ -1651,9 +1627,8 @@ TEST_F(CopyTokenTest, UnsupportedPeerCopyIsRejectedBeforeAnySubmission)
     fake_runtime::peer_denied[1][0] = true;  // device 1 cannot reach device 0
     int const uses_before           = memory::gpu::test::record_stream_use_calls.load();
 
-    EXPECT_THROW(
-        allocator<float>::copy_async(
-            src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 0, 1),
+    EXPECT_THROW(allocator<float>::copy_async(
+                     src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 0, 1),
         std::invalid_argument);
     EXPECT_GT(fake_runtime::peer_access_queries, 0);
     EXPECT_EQ(fake_runtime::peer_copies, 0);
@@ -1664,21 +1639,20 @@ TEST_F(CopyTokenTest, UnsupportedPeerCopyIsRejectedBeforeAnySubmission)
 
     // The opposite direction is supported and the copy goes through.
     EXPECT_NO_THROW(allocator<float>::copy_async(
-                        src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 1, 0)
-                        .wait());
+        src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 1, 0)
+            .wait());
     EXPECT_EQ(fake_runtime::peer_copies, 1);
 
     // An out-of-range device cannot be queried and is rejected the same way.
-    EXPECT_THROW(
-        allocator<float>::copy_async(
-            src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 0, 7),
+    EXPECT_THROW(allocator<float>::copy_async(
+                     src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 0, 7),
         std::invalid_argument);
 
     // Same-device copies never consult peer access.
     int const queries = fake_runtime::peer_access_queries;
     EXPECT_NO_THROW(allocator<float>::copy_async(
-                        src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 2, 2)
-                        .wait());
+        src, 4, dst, stream, device_enum::CUDA, device_enum::CUDA, 2, 2)
+            .wait());
     EXPECT_EQ(fake_runtime::peer_access_queries, queries);
 }
 
@@ -1694,13 +1668,11 @@ TEST_F(CopyTokenTest, InteriorOrForeignGpuPointerIsRejectedBeforeSubmission)
     memory::gpu::test::foreign_pointer = base + 1;  // the cache does not own this address
     int const uses_before              = memory::gpu::test::record_stream_use_calls.load();
 
-    EXPECT_THROW(
-        allocator<float>::copy_async(
-            other, 4, base + 1, stream, device_enum::CUDA, device_enum::CUDA),
+    EXPECT_THROW(allocator<float>::copy_async(
+                     other, 4, base + 1, stream, device_enum::CUDA, device_enum::CUDA),
         std::invalid_argument);  // interior destination
-    EXPECT_THROW(
-        allocator<float>::copy_async(
-            base + 1, 4, other, stream, device_enum::CUDA, device_enum::CUDA),
+    EXPECT_THROW(allocator<float>::copy_async(
+                     base + 1, 4, other, stream, device_enum::CUDA, device_enum::CUDA),
         std::invalid_argument);  // interior source
     EXPECT_EQ(fake_runtime::copies, 0);
     EXPECT_EQ(fake_runtime::event_records, 0);

@@ -77,8 +77,7 @@ storage_handle allocate_bytes(std::size_t nbytes, std::size_t alignment, executi
         {
             throw std::bad_alloc{};
         }
-        return storage_handle(
-            ptr,
+        return storage_handle(ptr,
             nbytes,
             &cpu_free_fn,
             nullptr,
@@ -104,8 +103,7 @@ storage_handle allocate_bytes(std::size_t nbytes, std::size_t alignment, executi
         // from the cache_block and deallocates). The cache pointer is stored
         // in ctx_ so the deleter can reach the cache without a registry lookup
         // (plan §2.10, R1: GPU handle frees itself).
-        return storage_handle(
-            ptr,
+        return storage_handle(ptr,
             nbytes,
             &gpu_free_fn,
             static_cast<void*>(&cache),
@@ -141,10 +139,8 @@ shared_storage* shared_storage::allocate_inline_cpu(
     }
     // No deleter on the embedded handle: release() frees the block itself.
     device const dev{device_enum::CPU, static_cast<std::int16_t>(ctx.device_index())};
-    auto* const  storage = construct(
-        block,
-        storage_handle(
-            static_cast<std::byte*>(block) + header,
+    auto* const  storage    = construct(block,
+        storage_handle(static_cast<std::byte*>(block) + header,
             nbytes,
             nullptr,
             nullptr,

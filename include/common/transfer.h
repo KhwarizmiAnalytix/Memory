@@ -91,15 +91,14 @@ MEMORY_API void validate_route(device from, device to);
 /// in flight and the caller must prove completion before reusing the endpoints.
 /// Throws std::invalid_argument for an unsupported combination and
 /// std::runtime_error for a driver failure.
-MEMORY_API void route_copy_bytes(
-    void const*     from,
-    void*           to,
-    std::size_t     nbytes,
-    device          from_dev,
-    device          to_dev,
-    stream_handle_t stream,
-    bool            track_gpu_streams,
-    bool*           submitted);
+MEMORY_API void route_copy_bytes(void const* from,
+    void*                                    to,
+    std::size_t                              nbytes,
+    device                                   from_dev,
+    device                                   to_dev,
+    stream_handle_t                          stream,
+    bool                                     track_gpu_streams,
+    bool*                                    submitted);
 
 /// After a failed submission: true when @p ctx's stream is proven idle by a
 /// successful synchronize. Never throws; false when it cannot be proven.
@@ -117,8 +116,7 @@ MEMORY_API void  recycled_block_release(void* block, std::size_t bytes) noexcept
 
 /// Allocator for std::allocate_shared that draws its single block (state plus
 /// control block) from the recycler.
-template <typename T>
-struct recycled_allocator
+template <typename T> struct recycled_allocator
 {
     using value_type = T;
 
@@ -136,13 +134,11 @@ struct recycled_allocator
     }
     void deallocate(T* p, std::size_t n) noexcept { recycled_block_release(p, n * sizeof(T)); }
 
-    template <typename U>
-    bool operator==(recycled_allocator<U> const&) const noexcept
+    template <typename U> bool operator==(recycled_allocator<U> const&) const noexcept
     {
         return true;
     }
-    template <typename U>
-    bool operator!=(recycled_allocator<U> const&) const noexcept
+    template <typename U> bool operator!=(recycled_allocator<U> const&) const noexcept
     {
         return false;
     }

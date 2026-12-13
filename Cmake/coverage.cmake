@@ -5,7 +5,9 @@ include_guard(GLOBAL)
 
 function(memory_configure_coverage target)
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:--coverage;-g;-O0>")
+    target_compile_options(
+      ${target} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:--coverage;-g;-O0>"
+    )
     target_link_options(${target} PUBLIC --coverage)
   elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")

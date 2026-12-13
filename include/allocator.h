@@ -108,8 +108,7 @@ constexpr std::size_t optimal_alignment(device_enum device_type)
  * @tparam T The type of elements to allocate
  * @tparam alignment Memory alignment requirement in bytes
  */
-template <class T, std::size_t alignment = MEMORY_ALIGNMENT>
-struct allocator
+template <class T, std::size_t alignment = MEMORY_ALIGNMENT> struct allocator
 {
     MEMORY_DELETE_CLASS(allocator)
 
@@ -138,11 +137,10 @@ public:
     /**
      * @brief Allocate memory on the specified device (backward compatible)
      */
-    MEMORY_FORCE_INLINE static pointer allocate(
-        size_type   n,
-        device_enum type         = device_enum::CPU,
-        int         device_index = 0,
-        stream_t    stream       = nullptr)
+    MEMORY_FORCE_INLINE static pointer allocate(size_type n,
+        device_enum                                       type         = device_enum::CPU,
+        int                                               device_index = 0,
+        stream_t                                          stream       = nullptr)
     {
         if (n == 0)
         {
@@ -208,12 +206,11 @@ public:
     /**
      * @brief Free memory allocated on the specified device
      */
-    MEMORY_FORCE_INLINE static void free(
-        pointer&    ptr,
-        device_enum type         = device_enum::CPU,
-        int         device_index = 0,
-        size_type   count        = 0,
-        stream_t    stream       = nullptr)
+    MEMORY_FORCE_INLINE static void free(pointer& ptr,
+        device_enum                               type         = device_enum::CPU,
+        int                                       device_index = 0,
+        size_type                                 count        = 0,
+        stream_t                                  stream       = nullptr)
     {
         (void)count;
         if (ptr == nullptr)
@@ -356,15 +353,14 @@ public:
     /**
      * @brief Copy memory between device spaces
      */
-    MEMORY_FORCE_INLINE static void copy(
-        const_pointer from,
-        size_type     n,
-        pointer       to,
-        device_enum   from_type  = device_enum::CPU,
-        device_enum   to_type    = device_enum::CPU,
-        int           from_index = 0,
-        int           to_index   = 0,
-        stream_t      stream     = nullptr)
+    MEMORY_FORCE_INLINE static void copy(const_pointer from,
+        size_type                                      n,
+        pointer                                        to,
+        device_enum                                    from_type  = device_enum::CPU,
+        device_enum                                    to_type    = device_enum::CPU,
+        int                                            from_index = 0,
+        int                                            to_index   = 0,
+        stream_t                                       stream     = nullptr)
     {
         copy_impl<true>(from, n, to, from_type, to_type, from_index, to_index, stream);
     }
@@ -390,15 +386,14 @@ public:
     // resource is acquired or any work is submitted: a zero count is a no-op
     // (the caller returns early), positive counts reject null endpoints, byte
     // overflow and unsupported backend combinations.
-    MEMORY_FORCE_INLINE static void validate_copy(
-        const_pointer from,
-        size_type     n,
-        const_pointer to,
-        device_enum   from_type,
-        device_enum   to_type,
-        int           from_index = 0,
-        int           to_index   = 0,
-        stream_t      stream     = nullptr)
+    MEMORY_FORCE_INLINE static void validate_copy(const_pointer from,
+        size_type                                               n,
+        const_pointer                                           to,
+        device_enum                                             from_type,
+        device_enum                                             to_type,
+        int                                                     from_index = 0,
+        int                                                     to_index   = 0,
+        stream_t                                                stream     = nullptr)
     {
         if (n == 0)
         {
@@ -419,8 +414,7 @@ public:
             // a supported route, including peer access across devices (4.5). Both
             // throw std::invalid_argument before anything is acquired or submitted.
             detail::validate_stream_handle(stream, detail::caller_default_stream_mode());
-            detail::validate_route(
-                device{from_type, static_cast<std::int16_t>(from_index)},
+            detail::validate_route(device{from_type, static_cast<std::int16_t>(from_index)},
                 device{to_type, static_cast<std::int16_t>(to_index)});
         }
     }
@@ -430,16 +424,15 @@ public:
     // started (setup failure); with true, work may be in flight and the caller
     // must prove completion before treating the endpoints as safe.
     template <bool track_gpu_streams>
-    MEMORY_FORCE_INLINE static void copy_impl(
-        const_pointer from,
-        size_type     n,
-        pointer       to,
-        device_enum   from_type,
-        device_enum   to_type,
-        int           from_index,
-        int           to_index,
-        stream_t      stream,
-        bool*         submitted = nullptr)
+    MEMORY_FORCE_INLINE static void copy_impl(const_pointer from,
+        size_type                                           n,
+        pointer                                             to,
+        device_enum                                         from_type,
+        device_enum                                         to_type,
+        int                                                 from_index,
+        int                                                 to_index,
+        stream_t                                            stream,
+        bool*                                               submitted = nullptr)
     {
         if (n == 0)
         {
@@ -462,8 +455,7 @@ public:
         // Everything that touches a GPU endpoint goes through the byte router
         // (src/transfer.cpp): stream-use registration, peer vs host/device copy
         // kinds and the driver calls live there, not in this header.
-        detail::route_copy_bytes(
-            from,
+        detail::route_copy_bytes(from,
             to,
             nbytes,
             device{from_type, static_cast<std::int16_t>(from_index)},
@@ -488,15 +480,14 @@ public:
     //   other blocking stream, and an ambiguous null is rejected (4.3). Pageable host
     //   endpoints are safe: the wait covers any staging the driver does.
     //   A failed copy or wait throws and never reports completion.
-    MEMORY_FORCE_INLINE static void copy_sync(
-        const_pointer from,
-        size_type     n,
-        pointer       to,
-        device_enum   from_type  = device_enum::CPU,
-        device_enum   to_type    = device_enum::CPU,
-        int           from_index = 0,
-        int           to_index   = 0,
-        stream_t      stream     = nullptr)
+    MEMORY_FORCE_INLINE static void copy_sync(const_pointer from,
+        size_type                                           n,
+        pointer                                             to,
+        device_enum                                         from_type  = device_enum::CPU,
+        device_enum                                         to_type    = device_enum::CPU,
+        int                                                 from_index = 0,
+        int                                                 to_index   = 0,
+        stream_t                                            stream     = nullptr)
     {
         // CPU<->CPU copy is inherently synchronous
         if (from_type == device_enum::CPU && to_type == device_enum::CPU)
@@ -520,15 +511,14 @@ public:
     // Slice a data_ptr through data_view/clone, not by pointer arithmetic.
     // For pageable CPU endpoints the caller must wait() the token before
     // accessing the host buffer again.
-    MEMORY_FORCE_INLINE static copy_token copy_async(
-        const_pointer from,
-        size_type     n,
-        pointer       to,
-        stream_t      stream,
-        device_enum   from_type  = device_enum::CPU,
-        device_enum   to_type    = device_enum::CPU,
-        int           from_index = 0,
-        int           to_index   = 0)
+    MEMORY_FORCE_INLINE static copy_token copy_async(const_pointer from,
+        size_type                                                  n,
+        pointer                                                    to,
+        stream_t                                                   stream,
+        device_enum                                                from_type  = device_enum::CPU,
+        device_enum                                                to_type    = device_enum::CPU,
+        int                                                        from_index = 0,
+        int                                                        to_index   = 0)
     {
         return copy_async_impl<true>(
             from, n, to, stream, from_type, to_type, from_index, to_index, {}, false);
@@ -544,19 +534,18 @@ public:
     //      proven on the submitting stream or the operation is quarantined;
     //      safety is never inferred from the error code.
     template <bool track_gpu_streams>
-    MEMORY_FORCE_INLINE static copy_token copy_async_impl(
-        const_pointer         from,
-        size_type             n,
-        pointer               to,
-        stream_t              stream,
-        device_enum           from_type,
-        device_enum           to_type,
-        int                   from_index,
-        int                   to_index,
-        std::shared_ptr<void> retained,
-        bool                  register_with_service,
-        bool                  wait_for_admission = true,
-        size_type             retained_bytes     = 0)
+    MEMORY_FORCE_INLINE static copy_token copy_async_impl(const_pointer from,
+        size_type                                                       n,
+        pointer                                                         to,
+        stream_t                                                        stream,
+        device_enum                                                     from_type,
+        device_enum                                                     to_type,
+        int                                                             from_index,
+        int                                                             to_index,
+        std::shared_ptr<void>                                           retained,
+        bool                                                            register_with_service,
+        bool                                                            wait_for_admission = true,
+        size_type                                                       retained_bytes     = 0)
     {
         // Phase 1.
         if (n == 0)
@@ -628,11 +617,10 @@ public:
     // Assigns unique allocation_id; calls deleter on destruction.
     // Supported deleters: nullptr (no-op), lambda, std::function.
     // Throws std::invalid_argument if ptr is null or count is zero.
-    MEMORY_FORCE_INLINE static retained_ptr<T> allocate_adopted(
-        pointer                                                   ptr,
-        size_type                                                 count,
-        execution_context                                         ctx,
-        std::function<void(T*, size_t, execution_context const&)> deleter)
+    MEMORY_FORCE_INLINE static retained_ptr<T> allocate_adopted(pointer ptr,
+        size_type                                                       count,
+        execution_context                                               ctx,
+        std::function<void(T*, size_t, execution_context const&)>       deleter)
     {
         if (ptr == nullptr || count == 0)
         {
@@ -658,11 +646,10 @@ public:
     // polling for its own capacity; with false it throws std::runtime_error
     // before anything is submitted. A full quarantine budget or a service that is
     // shutting down throws in both modes.
-    MEMORY_FORCE_INLINE static copy_token copy_async_retained(
-        retained_ptr<T> const& from,
-        retained_ptr<T> const& to,
-        stream_t               stream             = nullptr,
-        bool                   wait_for_admission = true)
+    MEMORY_FORCE_INLINE static copy_token copy_async_retained(retained_ptr<T> const& from,
+        retained_ptr<T> const&                                                       to,
+        stream_t stream             = nullptr,
+        bool     wait_for_admission = true)
     {
         if (from.empty() || to.empty())
         {
@@ -684,8 +671,7 @@ public:
         // One recycled block for state + control block (plan 3.4).
         auto holder = std::allocate_shared<retained_holder>(
             detail::recycled_allocator<retained_holder>{}, retained_holder{from, to});
-        return copy_async_impl<false>(
-            from.data(),
+        return copy_async_impl<false>(from.data(),
             from.size(),
             to.data(),
             stream,
@@ -713,7 +699,7 @@ public:
 
         size_type const first =
             (alignment_size -
-             ((reinterpret_cast<std::uintptr_t>(array) / scalar_size) & alignment_mask)) &
+                ((reinterpret_cast<std::uintptr_t>(array) / scalar_size) & alignment_mask)) &
             alignment_mask;
         return (first < size) ? first : size;
     }

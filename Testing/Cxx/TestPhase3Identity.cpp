@@ -298,13 +298,12 @@ TEST_F(TestPhase3Identity, OneGeneratorAcrossTheLibraryBoundary)
     {
         owners.emplace_back(8, execution_context::cpu());  // minted in the library
         uint64_t const from_library = owners.back().id().value;
-        auto           adopted      = retained_ptr<int>::adopt(
-            new int[2]{},
+        auto           adopted      = retained_ptr<int>::adopt(new int[2]{},
             2,
             execution_context::cpu(),
             [](int* p, size_t, execution_context const&) { delete[] p; });
-        uint64_t const from_client = adopted.identity().alloc_id;  // minted in this binary
-        uint64_t const direct      = next_allocation_id().value;
+        uint64_t const from_client  = adopted.identity().alloc_id;  // minted in this binary
+        uint64_t const direct       = next_allocation_id().value;
 
         EXPECT_TRUE(ids.insert(from_library).second) << "duplicate id " << from_library;
         EXPECT_TRUE(ids.insert(from_client).second) << "duplicate id " << from_client;

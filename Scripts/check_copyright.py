@@ -18,7 +18,7 @@ def check_copyright(file_path):
         return True  # Assume has copyright if can't read
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description="Check for missing copyright headers")
     parser.add_argument("files", nargs="*", help="Files to check")
     args = parser.parse_args()

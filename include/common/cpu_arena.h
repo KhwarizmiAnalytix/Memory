@@ -112,8 +112,7 @@ public:
     // Allocate @p count elements of type T, aligned to max(alignof(T), default
     // alignment). Throws std::bad_alloc if the arena is exhausted or the size
     // overflows.
-    template <typename T>
-    T* alloc(size_t count)
+    template <typename T> T* alloc(size_t count)
     {
         if (sizeof(T) != 0 && count > std::numeric_limits<size_t>::max() / sizeof(T))
         {

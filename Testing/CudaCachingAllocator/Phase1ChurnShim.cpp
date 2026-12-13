@@ -65,18 +65,15 @@ constexpr std::size_t kSizes[] = {4096, 32768, 262144, 2097152, 4194304};
 void expect_clean_teardown(cuda_caching_allocator& allocator, char const* scenario)
 {
     allocator.empty_cache();
-    check(
-        allocator.bytes_allocated_now() == 0,
+    check(allocator.bytes_allocated_now() == 0,
         scenario,
         static_cast<long long>(allocator.bytes_allocated_now()),
         0);
-    check(
-        allocator.bytes_reserved_now() == 0,
+    check(allocator.bytes_reserved_now() == 0,
         scenario,
         static_cast<long long>(allocator.bytes_reserved_now()),
         0);
-    check(
-        rt::device_backing_bytes == 0,
+    check(rt::device_backing_bytes == 0,
         "driver bytes leaked",
         static_cast<long long>(rt::device_backing_bytes),
         0);
@@ -123,8 +120,7 @@ void run_cycle(long long iterations)
         allocator.deallocate(b, size / 2 + 512);
         // Destructor runs with a populated cache and no explicit empty_cache().
     }
-    check(
-        rt::device_backing_bytes == 0,
+    check(rt::device_backing_bytes == 0,
         "cycle: driver bytes leaked",
         static_cast<long long>(rt::device_backing_bytes),
         0);
@@ -252,13 +248,11 @@ try
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         ++g_failures;
     }
-    check(
-        rt::event_creates == rt::event_destroys,
+    check(rt::event_creates == rt::event_destroys,
         "event leaked",
         rt::event_creates,
         rt::event_destroys);
-    std::printf(
-        "churn shim: iterations=%lld seed=%llu scenarios=%s failures=%d\n",
+    std::printf("churn shim: iterations=%lld seed=%llu scenarios=%s failures=%d\n",
         iterations,
         static_cast<unsigned long long>(seed),
         scenarios.c_str(),

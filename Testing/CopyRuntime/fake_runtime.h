@@ -423,13 +423,12 @@ inline cudaError_t cudaMemcpyAsync(
     return 0;
 }
 
-inline cudaError_t cudaMemcpyPeerAsync(
-    void*        to,
-    int          to_device,
-    const void*  from,
-    int          from_device,
-    std::size_t  bytes,
-    cudaStream_t stream)
+inline cudaError_t cudaMemcpyPeerAsync(void* to,
+    int                                      to_device,
+    const void*                              from,
+    int                                      from_device,
+    std::size_t                              bytes,
+    cudaStream_t                             stream)
 {
     ++fake_runtime::peer_copies;
     if (to_device < 0 || to_device >= fake_runtime::device_count || from_device < 0 ||

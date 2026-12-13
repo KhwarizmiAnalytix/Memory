@@ -122,8 +122,8 @@ struct MEMORY_VISIBILITY gpu_memory_snapshot
 inline int64_t trace_timestamp_ns() noexcept
 {
     return static_cast<int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                    std::chrono::steady_clock::now().time_since_epoch())
-                                    .count());
+        std::chrono::steady_clock::now().time_since_epoch())
+            .count());
 }
 
 /**
@@ -158,15 +158,14 @@ public:
     size_t entries_lost() const noexcept { return ring_.entries_lost(); }
 
     // Full record with all extended fields.
-    void record(
-        gpu_memory_trace_action action,
-        void*                   address,
-        size_t                  size,
-        size_t                  requested_size,
-        size_t                  total_allocated,
-        size_t                  total_reserved,
-        int64_t                 stream,
-        uint64_t                alloc_id)
+    void record(gpu_memory_trace_action action,
+        void*                           address,
+        size_t                          size,
+        size_t                          requested_size,
+        size_t                          total_allocated,
+        size_t                          total_reserved,
+        int64_t                         stream,
+        uint64_t                        alloc_id)
     {
         if (!enabled_)
         {
@@ -194,24 +193,22 @@ private:
     bounded_trace_ring<gpu_memory_trace_entry> ring_{kDefaultMemoryHistoryEntries};
 };
 
-template <typename Stream>
-inline int64_t stream_as_int(Stream stream)
+template <typename Stream> inline int64_t stream_as_int(Stream stream)
 {
     return static_cast<int64_t>(reinterpret_cast<uintptr_t>(stream));
 }
 
-inline void add_snapshot_block(
-    std::map<uintptr_t, gpu_memory_segment_info>& segments,
-    void*                                         segment_base,
-    size_t                                        segment_size,
-    bool                                          is_small,
-    bool                                          is_expandable,
-    int64_t                                       stream,
-    void*                                         block_ptr,
-    size_t                                        block_size,
-    size_t                                        requested_size,
-    bool                                          allocated,
-    bool                                          active)
+inline void add_snapshot_block(std::map<uintptr_t, gpu_memory_segment_info>& segments,
+    void*                                                                    segment_base,
+    size_t                                                                   segment_size,
+    bool                                                                     is_small,
+    bool                                                                     is_expandable,
+    int64_t                                                                  stream,
+    void*                                                                    block_ptr,
+    size_t                                                                   block_size,
+    size_t                                                                   requested_size,
+    bool                                                                     allocated,
+    bool                                                                     active)
 {
     gpu_memory_segment_info& seg = segments[reinterpret_cast<uintptr_t>(segment_base)];
     if (seg.address == nullptr)
@@ -240,10 +237,9 @@ inline void add_snapshot_block(
     }
 }
 
-inline gpu_memory_snapshot finish_snapshot(
-    std::map<uintptr_t, gpu_memory_segment_info>&& segments,
-    gpu_memory_history const&                      history,
-    gpu_memory_oom_evidence const&                 last_oom)
+inline gpu_memory_snapshot finish_snapshot(std::map<uintptr_t, gpu_memory_segment_info>&& segments,
+    gpu_memory_history const&                                                             history,
+    gpu_memory_oom_evidence const&                                                        last_oom)
 {
     gpu_memory_snapshot snap;
     snap.device_trace              = history.copy();
@@ -254,8 +250,7 @@ inline gpu_memory_snapshot finish_snapshot(
     for (auto& kv : segments)
     {
         gpu_memory_segment_info& seg = kv.second;
-        std::sort(
-            seg.blocks.begin(),
+        std::sort(seg.blocks.begin(),
             seg.blocks.end(),
             [](const gpu_memory_block_info& a, const gpu_memory_block_info& b)
             {

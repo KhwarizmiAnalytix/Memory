@@ -325,12 +325,10 @@ private:
     size_t node_size_{0};
 };
 
-template <typename T>
-struct pool_allocator
+template <typename T> struct pool_allocator
 {
     using value_type = T;
-    template <typename U>
-    struct rebind
+    template <typename U> struct rebind
     {
         using other = pool_allocator<U>;
     };
@@ -360,13 +358,11 @@ struct pool_allocator
         ::operator delete(static_cast<void*>(p));
     }
 
-    template <typename U>
-    bool operator==(pool_allocator<U> const& o) const noexcept
+    template <typename U> bool operator==(pool_allocator<U> const& o) const noexcept
     {
         return pool_ == o.pool_;
     }
-    template <typename U>
-    bool operator!=(pool_allocator<U> const& o) const noexcept
+    template <typename U> bool operator!=(pool_allocator<U> const& o) const noexcept
     {
         return pool_ != o.pool_;
     }
@@ -412,8 +408,7 @@ struct inline_stream_set
     }
 
     // Visits every recorded stream once, without copying the set.
-    template <typename F>
-    void for_each(F&& f) const
+    template <typename F> void for_each(F&& f) const
     {
         for (int i = 0; i < size_; ++i)
         {
@@ -504,8 +499,7 @@ struct cache_block_comparator
 
     bool operator()(const cache_block* a, const cache_block* b) const
     {
-        return less(
-            a->stream,
+        return less(a->stream,
             a->size,
             a->registration_counter,
             a->ptr,
@@ -516,8 +510,7 @@ struct cache_block_comparator
     }
     bool operator()(const block_search_key& a, const cache_block* b) const
     {
-        return less(
-            a.stream,
+        return less(a.stream,
             a.size,
             a.registration_counter,
             a.ptr,
@@ -528,8 +521,7 @@ struct cache_block_comparator
     }
     bool operator()(const cache_block* a, const block_search_key& b) const
     {
-        return less(
-            a->stream,
+        return less(a->stream,
             a->size,
             a->registration_counter,
             a->ptr,
@@ -540,15 +532,14 @@ struct cache_block_comparator
     }
 
 private:
-    static bool less(
-        cudaStream_t sa,
-        size_t       za,
-        int64_t      ra,
-        void*        pa,
-        cudaStream_t sb,
-        size_t       zb,
-        int64_t      rb,
-        void*        pb)
+    static bool less(cudaStream_t sa,
+        size_t                    za,
+        int64_t                   ra,
+        void*                     pa,
+        cudaStream_t              sb,
+        size_t                    zb,
+        int64_t                   rb,
+        void*                     pb)
     {
         auto sv = [](cudaStream_t s) { return reinterpret_cast<uintptr_t>(s); };
         auto pv = [](void* p) { return reinterpret_cast<uintptr_t>(p); };
@@ -595,11 +586,9 @@ struct block_freelist
     {
         free_entry* next;
     };
-    static_assert(
-        sizeof(cache_block) >= sizeof(free_entry),
+    static_assert(sizeof(cache_block) >= sizeof(free_entry),
         "cache_block too small for block_freelist chain");
-    static_assert(
-        alignof(cache_block) >= alignof(free_entry),
+    static_assert(alignof(cache_block) >= alignof(free_entry),
         "cache_block alignment insufficient for block_freelist");
 
     cache_block* acquire(void* ptr, size_t sz, cudaStream_t stream, block_pool* pool)
@@ -649,8 +638,7 @@ struct cuda_caching_allocator::Impl
         // Validate device
         int device_count = 0;
         throw_on_cuda_error(cudaGetDeviceCount(&device_count), "cudaGetDeviceCount");
-        LOGGING_CHECK(
-            device >= 0 && device < device_count,
+        LOGGING_CHECK(device >= 0 && device < device_count,
             "Invalid CUDA device index: {} (available: 0-{})",
             device,
             device_count - 1);
@@ -764,8 +752,7 @@ struct cuda_caching_allocator::Impl
         process_events_locked();
 
         auto it = allocated_blocks_.find(ptr);
-        LOGGING_CHECK(
-            it != allocated_blocks_.end(),
+        LOGGING_CHECK(it != allocated_blocks_.end(),
             "cuda_caching_allocator does not own the provided pointer");
 
         cache_block* block = it->second;
@@ -789,8 +776,7 @@ struct cuda_caching_allocator::Impl
         block->allocated = false;
         stats_.successful_frees++;
         stats_.bytes_allocated -= block->size;
-        record_trace_locked(
-            gpu_memory_trace_action::free_requested,
+        record_trace_locked(gpu_memory_trace_action::free_requested,
             ptr,
             block->size,
             block->stream,
@@ -849,8 +835,7 @@ struct cuda_caching_allocator::Impl
                 block->allocated = false;
                 stats_.successful_frees++;
                 stats_.bytes_allocated -= block->size;
-                record_trace_locked(
-                    gpu_memory_trace_action::free_requested,
+                record_trace_locked(gpu_memory_trace_action::free_requested,
                     ptr,
                     block->size,
                     block->stream,
@@ -909,8 +894,7 @@ struct cuda_caching_allocator::Impl
 
         std::scoped_lock const lock(mutex_);
         auto                   it = allocated_blocks_.find(ptr);
-        LOGGING_CHECK(
-            it != allocated_blocks_.end(),
+        LOGGING_CHECK(it != allocated_blocks_.end(),
             "cuda_caching_allocator::record_stream on a pointer that is not a live allocation");
 
         cache_block* block = it->second;
@@ -1025,18 +1009,16 @@ struct cuda_caching_allocator::Impl
     // Telemetry runs after the operation's state is committed (or while the
     // original error is already propagating), so it must never fail the
     // operation: a failed trace record is counted, not thrown (task 1.7).
-    void record_trace_locked(
-        gpu_memory_trace_action action,
-        void*                   address,
-        size_t                  size,
-        cudaStream_t            stream,
-        size_t                  requested_size = 0,
-        uint64_t                alloc_id       = 0) noexcept
+    void record_trace_locked(gpu_memory_trace_action action,
+        void*                                        address,
+        size_t                                       size,
+        cudaStream_t                                 stream,
+        size_t                                       requested_size = 0,
+        uint64_t                                     alloc_id       = 0) noexcept
     {
         try
         {
-            history_.record(
-                action,
+            history_.record(action,
                 address,
                 size,
                 requested_size,
@@ -1075,8 +1057,7 @@ struct cuda_caching_allocator::Impl
             note_failure_locked();
             return;
         }
-        tl_reports_[tl_report_count_++] = deferred_report{
-            ptr,
+        tl_reports_[tl_report_count_++] = deferred_report{ptr,
             nbytes,
             stats_.bytes_allocated.load(std::memory_order_relaxed),
             stats_.bytes_reserved.load(std::memory_order_relaxed),
@@ -1183,8 +1164,7 @@ struct cuda_caching_allocator::Impl
             }
             const bool active =
                 block->allocated || block->event_count > 0 || !block->stream_uses.empty();
-            add_snapshot_block(
-                segments,
+            add_snapshot_block(segments,
                 base,
                 seg_size,
                 block->pool != nullptr && block->pool->is_small,
@@ -1353,12 +1333,11 @@ private:
         return block;
     }
 
-    cache_block* alloc_segment_unlocked(
-        std::unique_lock<caching_allocator_mutex>& lock,
-        block_pool&                                pool,
-        cudaStream_t                               stream,
-        size_t                                     alloc_size,
-        bool                                       is_retry)
+    cache_block* alloc_segment_unlocked(std::unique_lock<caching_allocator_mutex>& lock,
+        block_pool&                                                                pool,
+        cudaStream_t                                                               stream,
+        size_t                                                                     alloc_size,
+        bool                                                                       is_retry)
     {
         if (is_retry)
         {
@@ -1559,8 +1538,7 @@ private:
         stats_.bytes_allocated += head->size;
         bump_peak_locked(
             stats_.peak_bytes_allocated, stats_.bytes_allocated.load(std::memory_order_relaxed));
-        record_trace_locked(
-            gpu_memory_trace_action::alloc,
+        record_trace_locked(gpu_memory_trace_action::alloc,
             head->ptr,
             head->size,
             head->stream,
@@ -1671,8 +1649,7 @@ private:
         }
         add_cached_locked(static_cast<std::ptrdiff_t>(freed_size));
 
-        record_trace_locked(
-            gpu_memory_trace_action::free_completed,
+        record_trace_locked(gpu_memory_trace_action::free_completed,
             freed_ptr,
             freed_size,
             block->stream,
@@ -1717,9 +1694,8 @@ private:
         // Only the debug check reads these; LOGGING_CHECK_DEBUG is empty under NDEBUG.
         [[maybe_unused]] auto const* src_bytes = static_cast<char const*>(src->ptr);
         [[maybe_unused]] auto const* dst_bytes = static_cast<char const*>(dst->ptr);
-        LOGGING_CHECK_DEBUG(
-            (src_is_prev && src_bytes + src->size == dst_bytes) ||
-                (src_is_next && dst_bytes + dst->size == src_bytes),
+        LOGGING_CHECK_DEBUG((src_is_prev && src_bytes + src->size == dst_bytes) ||
+                                (src_is_next && dst_bytes + dst->size == src_bytes),
             "cuda_caching_allocator: merge of non-adjacent blocks");
         if (src_is_prev)  // [src dst]
         {
@@ -1953,8 +1929,7 @@ private:
         }
         catch (...)
         {
-            pending_events_.erase(
-                pending_events_.begin(),
+            pending_events_.erase(pending_events_.begin(),
                 pending_events_.begin() + static_cast<std::ptrdiff_t>(done));
             throw;
         }
@@ -2256,8 +2231,8 @@ cuda_caching_allocator::~cuda_caching_allocator() = default;
 
 cuda_caching_allocator::cuda_caching_allocator(cuda_caching_allocator&&) noexcept = default;
 
-cuda_caching_allocator& cuda_caching_allocator::operator=(cuda_caching_allocator&&) noexcept =
-    default;
+cuda_caching_allocator& cuda_caching_allocator::operator=(
+    cuda_caching_allocator&&) noexcept = default;
 
 void* cuda_caching_allocator::allocate(size_t size, stream_type stream)
 {
@@ -2406,9 +2381,9 @@ cuda_caching_allocator& caching_allocator_for_device(int device_index)
 {
     if (device_index < 0 || device_index >= kMaxDevices)
     {
-        throw std::out_of_range(
-            "caching_allocator_for_device: device_index " + std::to_string(device_index) +
-            " out of range [0, " + std::to_string(kMaxDevices) + ")");
+        throw std::out_of_range("caching_allocator_for_device: device_index " +
+                                std::to_string(device_index) + " out of range [0, " +
+                                std::to_string(kMaxDevices) + ")");
     }
     // Fast path: no lock on the warm path — every call after the first for
     // this device returns here (0 registry locks, plan §6.1).
@@ -2418,8 +2393,7 @@ cuda_caching_allocator& caching_allocator_for_device(int device_index)
         return *p;
     }
     // Slow path (first call for this device): initialize exactly once.
-    std::call_once(
-        s_device_once[device_index],
+    std::call_once(s_device_once[device_index],
         [device_index]()
         {
             // new is intentional: see comment above.

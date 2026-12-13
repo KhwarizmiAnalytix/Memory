@@ -45,39 +45,25 @@ struct node_pool
         ::operator delete(p);
     }
 };
-template <class T>
-struct pa
+template <class T> struct pa
 {
     using value_type = T;
     node_pool* p;
-    template <class U>
-    struct rebind
+    template <class U> struct rebind
     {
         using other = pa<U>;
     };
     explicit pa(node_pool* q) : p(q) {}
-    template <class U>
-    pa(pa<U> const& o) : p(o.p)
-    {
-    }
+    template <class U> pa(pa<U> const& o) : p(o.p) {}
     T* allocate(size_t n)
     {
         return n == 1 ? (T*)p->alloc(sizeof(T)) : (T*)::operator new(n * sizeof(T));
     }
     void deallocate(T* q, size_t n) { n == 1 ? p->free(q, sizeof(T)) : ::operator delete(q); }
-    template <class U>
-    bool operator==(pa<U> const& o) const
-    {
-        return p == o.p;
-    }
-    template <class U>
-    bool operator!=(pa<U> const& o) const
-    {
-        return p != o.p;
-    }
+    template <class U> bool operator==(pa<U> const& o) const { return p == o.p; }
+    template <class U> bool operator!=(pa<U> const& o) const { return p != o.p; }
 };
-using pooled_map = std::unordered_map<
-    void*,
+using pooled_map = std::unordered_map<void*,
     void*,
     std::hash<void*>,
     std::equal_to<void*>,
@@ -149,8 +135,7 @@ struct open_map
     }
 };
 
-template <class F>
-double ns_per_op(F&& f, size_t ops)
+template <class F> double ns_per_op(F&& f, size_t ops)
 {
     double best = 1e18;
     for (int r = 0; r < 7; ++r)
@@ -158,8 +143,7 @@ double ns_per_op(F&& f, size_t ops)
         auto a = std::chrono::steady_clock::now();
         f();
         auto b = std::chrono::steady_clock::now();
-        best   = std::min(
-            best,
+        best   = std::min(best,
             std::chrono::duration<double, std::nano>(b - a).count() / static_cast<double>(ops));
     }
     return best;

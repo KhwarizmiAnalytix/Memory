@@ -19,12 +19,10 @@ using namespace memory;
 
 // Helper: allocate raw heap memory and return via retained_ptr with a
 // simple delete[] deleter.
-template <typename T>
-static retained_ptr<T> make_retained(size_t count)
+template <typename T> static retained_ptr<T> make_retained(size_t count)
 {
     T* data = new T[count]{};
-    return retained_ptr<T>::adopt(
-        data,
+    return retained_ptr<T>::adopt(data,
         count,
         execution_context::cpu(),
         [](T* p, size_t /*n*/, execution_context const&) { delete[] p; });
@@ -85,8 +83,7 @@ MEMORYTEST(RetainedPtr, adopt_single_owner)
 MEMORYTEST(RetainedPtr, adopt_null_with_zero_capacity_yields_empty)
 {
     int               calls = 0;
-    retained_ptr<int> rp    = retained_ptr<int>::adopt(
-        nullptr,
+    retained_ptr<int> rp    = retained_ptr<int>::adopt(nullptr,
         0,
         execution_context::cpu(),
         [&calls](int*, size_t, execution_context const&) { ++calls; });
@@ -122,8 +119,7 @@ MEMORYTEST(RetainedPtr, last_owner_calls_deleter)
     bool deleted = false;
     {
         int*              raw = new int[5]{};
-        retained_ptr<int> rp  = retained_ptr<int>::adopt(
-            raw,
+        retained_ptr<int> rp  = retained_ptr<int>::adopt(raw,
             5,
             execution_context::cpu(),
             [&deleted](int* p, size_t, execution_context const&)
@@ -165,8 +161,7 @@ MEMORYTEST(RetainedPtr, deleter_called_after_last_slice_released)
     bool deleted = false;
     {
         int*              raw = new int[8]{};
-        retained_ptr<int> rp  = retained_ptr<int>::adopt(
-            raw,
+        retained_ptr<int> rp  = retained_ptr<int>::adopt(raw,
             8,
             execution_context::cpu(),
             [&deleted](int* p, size_t, execution_context const&)
@@ -174,8 +169,8 @@ MEMORYTEST(RetainedPtr, deleter_called_after_last_slice_released)
                 delete[] p;
                 deleted = true;
             });
-        auto s = rp.slice(0, 4);
-        rp     = {};  // release original; count goes to 1 (slice holds it)
+        auto              s   = rp.slice(0, 4);
+        rp                    = {};  // release original; count goes to 1 (slice holds it)
         EXPECT_FALSE(deleted);
     }  // slice destroyed here; count goes to 0 → deleter fires
     EXPECT_TRUE(deleted);
@@ -213,8 +208,7 @@ MEMORYTEST(RetainedPtr, throwing_deleter_is_counted_not_thrown)
     auto const before = cleanup_diagnostic::failure_count(cleanup_source::retained_ptr);
     EXPECT_NO_THROW({
         int*              raw = new int[4]{};
-        retained_ptr<int> rp  = retained_ptr<int>::adopt(
-            raw,
+        retained_ptr<int> rp  = retained_ptr<int>::adopt(raw,
             4,
             execution_context::cpu(),
             [](int* p, size_t, execution_context const&)
@@ -232,12 +226,10 @@ MEMORYTEST(RetainedPtr, throwing_deleter_is_counted_not_thrown)
 MEMORYTEST(RetainedPtr, adopt_rejects_null_base_with_capacity)
 {
     int calls = 0;
-    EXPECT_THROW(
-        retained_ptr<int>::adopt(
-            nullptr,
-            4,
-            execution_context::cpu(),
-            [&calls](int*, size_t, execution_context const&) { ++calls; }),
+    EXPECT_THROW(retained_ptr<int>::adopt(nullptr,
+                     4,
+                     execution_context::cpu(),
+                     [&calls](int*, size_t, execution_context const&) { ++calls; }),
         std::invalid_argument);
     EXPECT_EQ(calls, 0);
     END_TEST();
@@ -246,19 +238,15 @@ MEMORYTEST(RetainedPtr, adopt_rejects_null_base_with_capacity)
 MEMORYTEST(RetainedPtr, adopt_rejects_empty_deleter_and_caller_keeps_ownership)
 {
     int* raw = new int[4]{};
-    EXPECT_THROW(
-        retained_ptr<int>::adopt(
-            raw,
-            4,
-            execution_context::cpu(),
-            std::function<void(int*, size_t, execution_context const&)>{}),
+    EXPECT_THROW(retained_ptr<int>::adopt(raw,
+                     4,
+                     execution_context::cpu(),
+                     std::function<void(int*, size_t, execution_context const&)>{}),
         std::invalid_argument);
-    EXPECT_THROW(
-        retained_ptr<int>::adopt(
-            nullptr,
-            0,
-            execution_context::cpu(),
-            std::function<void(int*, size_t, execution_context const&)>{}),
+    EXPECT_THROW(retained_ptr<int>::adopt(nullptr,
+                     0,
+                     execution_context::cpu(),
+                     std::function<void(int*, size_t, execution_context const&)>{}),
         std::invalid_argument);
     raw[0] = 7;  // still ours and still valid
     delete[] raw;
@@ -269,16 +257,14 @@ MEMORYTEST(RetainedPtr, adopt_rejects_non_null_zero_capacity_and_caller_keeps_ow
 {
     int  calls = 0;
     int* raw   = new int[4]{};
-    EXPECT_THROW(
-        retained_ptr<int>::adopt(
-            raw,
-            0,
-            execution_context::cpu(),
-            [&calls](int* p, size_t, execution_context const&)
-            {
-                ++calls;
-                delete[] p;
-            }),
+    EXPECT_THROW(retained_ptr<int>::adopt(raw,
+                     0,
+                     execution_context::cpu(),
+                     [&calls](int* p, size_t, execution_context const&)
+                     {
+                         ++calls;
+                         delete[] p;
+                     }),
         std::invalid_argument);
     EXPECT_EQ(calls, 0);  // not freed behind the caller's back
     delete[] raw;         // caller frees exactly once
@@ -289,12 +275,10 @@ MEMORYTEST(RetainedPtr, adopt_rejects_byte_count_overflow)
 {
     int calls = 0;
     int value = 0;
-    EXPECT_THROW(
-        retained_ptr<int>::adopt(
-            &value,
-            std::numeric_limits<size_t>::max() / 2,
-            execution_context::cpu(),
-            [&calls](int*, size_t, execution_context const&) { ++calls; }),
+    EXPECT_THROW(retained_ptr<int>::adopt(&value,
+                     std::numeric_limits<size_t>::max() / 2,
+                     execution_context::cpu(),
+                     [&calls](int*, size_t, execution_context const&) { ++calls; }),
         std::overflow_error);
     EXPECT_EQ(calls, 0);
     END_TEST();
@@ -304,9 +288,8 @@ MEMORYTEST(RetainedPtr, adopted_deleter_runs_exactly_once_across_copies_and_slic
 {
     int calls = 0;
     {
-        int*              raw = new int[8]{};
-        retained_ptr<int> rp  = retained_ptr<int>::adopt(
-            raw,
+        int*              raw   = new int[8]{};
+        retained_ptr<int> rp    = retained_ptr<int>::adopt(raw,
             8,
             execution_context::cpu(),
             [&calls](int* p, size_t n, execution_context const&)
@@ -315,10 +298,10 @@ MEMORYTEST(RetainedPtr, adopted_deleter_runs_exactly_once_across_copies_and_slic
                 ++calls;
                 delete[] p;
             });
-        auto copy  = rp;
-        auto slice = rp.slice(2, 3);
-        rp         = {};
-        copy       = {};
+        auto              copy  = rp;
+        auto              slice = rp.slice(2, 3);
+        rp                      = {};
+        copy                    = {};
         EXPECT_EQ(calls, 0);
     }
     EXPECT_EQ(calls, 1);
@@ -369,8 +352,7 @@ MEMORYTEST(RetainedPtr, function_pointer_adopt_rejects_null_deleter_and_keeps_ow
 {
     free_probe probe;
     int*       raw = new int[4]{};
-    EXPECT_THROW(
-        (void)retained_ptr<int>::adopt(raw, 4, execution_context::cpu(), nullptr, &probe),
+    EXPECT_THROW((void)retained_ptr<int>::adopt(raw, 4, execution_context::cpu(), nullptr, &probe),
         std::invalid_argument);
     EXPECT_EQ(probe.calls, 0);
     delete[] raw;
@@ -395,9 +377,8 @@ MEMORYTEST(RetainedPtr, make_retained_allocates_shared_cpu_storage)
 MEMORYTEST(RetainedPtr, make_retained_zero_count_is_empty_and_overflow_throws)
 {
     EXPECT_TRUE(memory::make_retained<int>(0, execution_context::cpu()).empty());
-    EXPECT_THROW(
-        (void)memory::make_retained<std::uint64_t>(
-            std::numeric_limits<std::size_t>::max() / 4, execution_context::cpu()),
+    EXPECT_THROW((void)memory::make_retained<std::uint64_t>(
+                     std::numeric_limits<std::size_t>::max() / 4, execution_context::cpu()),
         std::overflow_error);
     END_TEST();
 }
@@ -421,8 +402,7 @@ MEMORYTEST(RetainedPtr, inline_cpu_storage_places_payload_after_control_block)
         shared_storage::allocate_inline_cpu(96, storage_max_alignment, execution_context::cpu());
     EXPECT_TRUE(storage->is_inline());
     auto const* const block = reinterpret_cast<std::byte const*>(storage);
-    EXPECT_EQ(
-        static_cast<std::byte const*>(storage->base()),
+    EXPECT_EQ(static_cast<std::byte const*>(storage->base()),
         block + shared_storage::inline_header_bytes(storage_max_alignment));
     EXPECT_EQ(reinterpret_cast<std::uintptr_t>(storage->base()) % storage_max_alignment, 0U);
     EXPECT_EQ(storage->nbytes(), 96U);
@@ -431,12 +411,10 @@ MEMORYTEST(RetainedPtr, inline_cpu_storage_places_payload_after_control_block)
     EXPECT_EQ(storage->use_count(), 1);
     shared_storage::release(storage);  // frees control block and payload together
 
-    EXPECT_THROW(
-        (void)shared_storage::allocate_inline_cpu(0, 64, execution_context::cpu()),
+    EXPECT_THROW((void)shared_storage::allocate_inline_cpu(0, 64, execution_context::cpu()),
         std::invalid_argument);
-    EXPECT_THROW(
-        (void)shared_storage::allocate_inline_cpu(
-            std::numeric_limits<std::size_t>::max() - 8, 64, execution_context::cpu()),
+    EXPECT_THROW((void)shared_storage::allocate_inline_cpu(
+                     std::numeric_limits<std::size_t>::max() - 8, 64, execution_context::cpu()),
         std::overflow_error);
     EXPECT_EQ(shared_storage::inline_header_bytes(1) % alignof(shared_storage), 0U);
     END_TEST();
